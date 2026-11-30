@@ -12,6 +12,7 @@ import {
   saveNotificationSettings,
 } from '@/services/notifications'
 import type { NotificationSettingsRow } from '@/types/domain'
+import { invokeEdgeFunction } from '@/services/edgeFunctions'
 
 /** Configuração de lembretes: por tipo, horários, push (com autorização) e horário de silêncio. */
 export function NotificationSettingsCard() {
@@ -114,6 +115,21 @@ export function NotificationSettingsCard() {
           {pushSupported() && (
             <Button variant="outline" onClick={togglePush} loading={pushBusy} leftIcon={settings.push_enabled ? <BellOff size={16} /> : <Bell size={16} />}>
               {settings.push_enabled ? 'Desativar push' : 'Ativar push neste aparelho'}
+            </Button>
+          )}
+          {settings.push_enabled && (
+            <Button
+              variant="ghost"
+              onClick={async () => {
+                try {
+                  await invokeEdgeFunction<{ sent: number }>('send-notification', { action: 'test' })
+                  toast.success('Notificação de teste enviada')
+                } catch (err) {
+                  toast.error('Não foi possível enviar', err instanceof Error ? err.message : undefined)
+                }
+              }}
+            >
+              Enviar teste
             </Button>
           )}
         </div>

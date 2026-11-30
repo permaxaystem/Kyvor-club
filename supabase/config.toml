@@ -57,3 +57,7 @@ deno_version = 2
 # pela validação da assinatura x-signature dentro da função.
 [functions.payment-webhook]
 verify_jwt = false
+
+# Chamado pelo agendador (pg_cron) com x-cron-secret; a ação "test" valida o JWT do usuário no código.
+[functions.send-notification]
+verify_jwt = false

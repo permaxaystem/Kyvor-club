@@ -14,14 +14,13 @@ export default defineConfig({
       injectRegister: false,
       manifest: false, // usamos public/manifest.webmanifest
       includeAssets: ['favicon.ico', 'icons/*.png'],
-      workbox: {
-        // Somente o "app shell" estático é cacheado. Nenhuma resposta de API
-        // (Supabase, Edge Functions) é cacheada: dados de saúde nunca vão para cache.
+      // Service worker próprio (src/sw/sw.ts): precache do app shell + Web Push.
+      // Nenhuma resposta de API (Supabase, Edge Functions) é cacheada.
+      strategies: 'injectManifest',
+      srcDir: 'src/sw',
+      filename: 'sw.ts',
+      injectManifest: {
         globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest,woff2}'],
-        navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/api\//, /^\/functions\//],
-        runtimeCaching: [],
-        cleanupOutdatedCaches: true,
       },
       devOptions: { enabled: false },
     }),

@@ -20,6 +20,8 @@ vi.mock('@/lib/supabase', () => ({
   },
 }))
 vi.mock('@/services/profile', () => ({ fetchSessionProfile: async () => state.profile }))
+// Os guards são o alvo deste teste; as páginas com dados têm testes próprios.
+vi.mock('@/pages/dashboard/DashboardPage', () => ({ default: () => <h1>Início</h1> }))
 
 const { routes } = await import('@/routes/router')
 const { AuthProvider } = await import('@/contexts/AuthContext')
