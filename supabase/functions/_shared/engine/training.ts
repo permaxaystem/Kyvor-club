@@ -91,3 +91,36 @@ export function overtrainingSignals(
   if (consecutive >= 7) signals.push('Sete dias seguidos de treino. Inclua ao menos um dia de descanso por semana.')
   return signals
 }
+
+export type TrainingLevel = 'beginner' | 'intermediate' | 'advanced'
+export type TrainingLocation = 'gym' | 'home' | 'outdoor'
+export interface LibraryExercise {
+  id: string
+  name: string
+  muscle_group: string
+  secondary_muscles: string[]
+  equipment: string[]
+  locations: TrainingLocation[]
+  difficulty: TrainingLevel
+}
+
+const LEVEL_RANK: Record<TrainingLevel, number> = { beginner: 0, intermediate: 1, advanced: 2 }
+
+/**
+ * Exercícios compatíveis com o perfil: local de treino, nível (não acima da experiência)
+ * e, fora da academia, somente com equipamentos que o usuário declarou ter.
+ */
+export function compatibleExercises<E extends LibraryExercise>(all: E[], p: { location: TrainingLocation; level: TrainingLevel; equipment: string[] }): E[] {
+  const owned = new Set(p.equipment.map((e) => e.toLowerCase()))
+  return all.filter((ex) => {
+    if (!ex.locations.includes(p.location)) return false
+    if (LEVEL_RANK[ex.difficulty] > LEVEL_RANK[p.level]) return false
+    if (p.location !== 'gym' && ex.equipment.some((e) => !owned.has(e.toLowerCase()))) return false
+    return true
+  })
+}
+
+/** Exercícios de membros inferiores progridem em saltos maiores de carga. */
+export function isLowerBody(muscle: string): boolean {
+  return muscle === 'legs' || muscle === 'glutes'
+}
