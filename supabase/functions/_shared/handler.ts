@@ -14,7 +14,7 @@ export function createHandler(name: string, handler: (req: Request) => Promise<R
       log('info', name, 'request_completed', { status: res.status, ms: Math.round(performance.now() - started) })
       return res
     } catch (err) {
-      const status = err instanceof HttpError ? err.status : 500
+      const status = err instanceof HttpError ? err.status : (err as { name?: string } | null)?.name === 'ZodError' ? 400 : 500
       log(status >= 500 ? 'error' : 'warn', name, 'request_failed', {
         status,
         code: err instanceof HttpError ? err.code : 'internal_error',

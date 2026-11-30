@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, Plus, Trash2 } from 'lucide-react'
 import { Button, Card, CardHeader, EmptyState, ErrorState, Input, Modal, PageHeader, SectionSpinner, Select } from '@/components/ui'
 import { TrendChart } from '@/components/charts/TrendChart'
 import { FoodSearch } from '@/components/nutrition/FoodSearch'
+import { PhotoEstimate } from '@/components/nutrition/PhotoEstimate'
 import { MacroSummary } from '@/components/nutrition/MacroSummary'
 import { errorMessage, sumMacros } from '@/components/nutrition/totals'
 import { useAuth } from '@/contexts/AuthContext'
@@ -15,7 +16,7 @@ import type { MealType } from '@/types/domain'
 import { addDays, dayOfWeek, lastNDays, shortDate, todayISO } from '@/utils/dates'
 import { formatNumber } from '@/utils/format'
 
-type AddMode = 'library' | 'manual' | 'custom'
+type AddMode = 'library' | 'photo' | 'manual' | 'custom'
 const emptyManual = { name: '', grams: '100', kcal: '', protein: '', carbs: '', fat: '' }
 
 function num(v: string): number | null {
@@ -183,10 +184,11 @@ export default function FoodLogPage() {
       </Card>
 
       <Modal open={addOpen} onClose={() => setAddOpen(false)} title={`Adicionar em ${mealLabels[mealType]}`}>
-        <div role="tablist" className="mb-4 grid grid-cols-3 gap-1 rounded-xl bg-surface-2 p-1 text-sm">
+        <div role="tablist" className="mb-4 grid grid-cols-4 gap-1 rounded-xl bg-surface-2 p-1 text-sm">
           {(
             [
               ['library', 'Biblioteca'],
+              ['photo', 'Foto'],
               ['manual', 'Fora do plano'],
               ['custom', 'Novo alimento'],
             ] as const
@@ -198,6 +200,11 @@ export default function FoodLogPage() {
         </div>
         {mode === 'library' ? (
           <FoodSearch actionLabel="Registrar" onPick={(food, grams) => saveLogs(() => addFoodLogs(userId, [logFromFood(food, grams, mealType, date)]), `${food.name} registrado`)} />
+        ) : mode === 'photo' ? (
+          <PhotoEstimate
+            userId={userId}
+            onConfirm={(items) => saveLogs(() => addFoodLogs(userId, items.map(({ food, grams }) => ({ ...logFromFood(food, grams, mealType, date), source: 'photo' as const }))), 'Refeição registrada a partir da foto')}
+          />
         ) : (
           <form
             className="space-y-3"

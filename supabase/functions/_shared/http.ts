@@ -26,6 +26,10 @@ export function fail(req: Request, err: unknown): Response {
   if (err instanceof HttpError) {
     return json(req, { ok: false, error: { code: err.code, message: err.message } }, err.status)
   }
+  // Entrada inválida (Zod): 400 sem expor detalhes internos.
+  if (err && typeof err === 'object' && (err as { name?: string }).name === 'ZodError') {
+    return json(req, { ok: false, error: { code: 'invalid_request', message: 'Dados inválidos. Revise as informações enviadas.' } }, 400)
+  }
   // Nunca devolve detalhes internos ao cliente.
   return json(req, { ok: false, error: { code: 'internal_error', message: 'Erro interno. Tente novamente.' } }, 500)
 }

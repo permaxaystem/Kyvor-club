@@ -3,6 +3,7 @@ import { Camera, ImageOff, Lock, Plus, Ruler, Trash2 } from 'lucide-react'
 import { Badge, Button, Card, CardHeader, Checkbox, EmptyState, ErrorState, Input, Modal, PageHeader, SectionSpinner, Select, StatCard } from '@/components/ui'
 import { TrendChart } from '@/components/charts/TrendChart'
 import { buildReport } from '@/components/evolution/report'
+import { ProgressAiCard } from '@/components/evolution/ProgressAiCard'
 import { errorMessage } from '@/components/nutrition/totals'
 import { useAuth } from '@/contexts/AuthContext'
 import { useToast } from '@/contexts/ToastContext'
@@ -129,6 +130,8 @@ export default function EvolutionPage() {
           <div><dt className="text-ash">Dias de treino</dt><dd className="font-semibold">{report.workouts}</dd></div>
         </dl>
       </Card>
+
+      <ProgressAiCard period={period} />
 
       <Card className="p-4">
         <CardHeader icon={<Lock size={16} />} title="Fotos de progresso" subtitle="Privadas: só você acessa, por links temporários." action={consent ? <Button size="sm" leftIcon={<Camera size={16} />} onClick={() => setUploadOpen(true)}>Adicionar foto</Button> : undefined} />

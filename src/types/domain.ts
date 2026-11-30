@@ -330,7 +330,7 @@ export interface AiConversationRow {
 }
 
 export interface ProposedAction {
-  type: 'swap_meal' | 'update_hydration_goal' | 'add_daily_task' | 'log_food'
+  type: 'swap_meal' | 'update_hydration_goal' | 'add_daily_task'
   summary: string
   payload: Record<string, unknown>
 }

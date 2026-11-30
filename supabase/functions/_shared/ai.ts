@@ -91,7 +91,20 @@ export async function guardAi(admin: SupabaseClient, userId: string, feature: Ai
     }
     if (feature === 'assistant') await check(['assistant'], startOfDayBR(), limits.assistant_messages_per_day, 'mensagens ao assistente hoje')
     if (feature === 'food_photo') await check(['food_photo'], startOfMonthBR(), limits.food_photos_per_month, 'análises de foto neste mês')
-    if (feature === 'meal_plan' || feature === 'workout') await check(['meal_plan', 'workout'], startOfMonthBR(), limits.plan_generations_per_month, 'gerações de planos neste mês')
+    if ((feature === 'meal_plan' || feature === 'workout') && limits.plan_generations_per_month !== undefined) {
+      // Conta gerações completas (um cardápio semanal = 1, mesmo com várias chamadas internas).
+      const { count } = await admin
+        .from('ai_generations')
+        .select('id', { count: 'exact', head: true })
+        .eq('user_id', userId)
+        .in('feature', ['meal_plan', 'workout'])
+        .eq('status', 'success')
+        .gte('created_at', startOfMonthBR())
+      if ((count ?? 0) >= limits.plan_generations_per_month) {
+        await recordUsage(admin, { userId, feature, model: '-', status: 'limited', errorCode: 'plan_limit' })
+        throw new HttpError(429, 'plan_limit', 'Você atingiu o limite do seu plano para gerações de planos neste mês.')
+      }
+    }
     if (feature === 'meal_swap') await check(['meal_swap'], startOfDayBR(), 30, 'trocas de refeição hoje')
   }
 
