@@ -27,7 +27,11 @@ export default defineConfig({
     }),
   ],
   resolve: {
-    alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+    alias: {
+      '@': fileURLToPath(new URL('./src', import.meta.url)),
+      // Motor determinístico compartilhado com as Edge Functions (Deno)
+      '@engine': fileURLToPath(new URL('./supabase/functions/_shared/engine', import.meta.url)),
+    },
   },
   build: {
     rolldownOptions: {
