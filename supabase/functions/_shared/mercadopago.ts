@@ -41,6 +41,8 @@ export function createPreapproval(p: {
   backUrl: string
   externalReference: string
   freeTrialDays?: number
+  /** Início da cobrança (ex.: reativação ao fim do período já pago). */
+  startDate?: string
   idempotencyKey: string
 }) {
   return mp<Preapproval>('/preapproval', {
@@ -57,6 +59,7 @@ export function createPreapproval(p: {
         frequency_type: 'months',
         transaction_amount: Math.round(p.amount * 100) / 100,
         currency_id: 'BRL',
+        ...(p.startDate ? { start_date: p.startDate } : {}),
         ...(p.freeTrialDays ? { free_trial: { frequency: p.freeTrialDays, frequency_type: 'days' } } : {}),
       },
     }),

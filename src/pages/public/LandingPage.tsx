@@ -1,5 +1,10 @@
 import { Bot, Droplets, Dumbbell, LineChart, Salad, ShieldCheck, CalendarCheck, Camera } from 'lucide-react'
 import { ButtonLink, Card } from '@/components/ui'
+import { PlanCard } from '@/components/billing/PlanCard'
+import { FaqSection } from '@/components/billing/FaqSection'
+import { useAsync } from '@/hooks/useAsync'
+import { isSupabaseConfigured } from '@/lib/env'
+import { listActivePlans } from '@/services/billing'
 
 const features = [
   { icon: Salad, title: 'Cardápio semanal com IA', text: 'Planejamento alimentar de segunda a domingo, baseado em metas calculadas pelo sistema e nas suas preferências.' },
@@ -19,6 +24,7 @@ const steps = [
 ]
 
 export default function LandingPage() {
+  const plans = useAsync(() => (isSupabaseConfigured ? listActivePlans() : Promise.resolve([])), [])
   return (
     <>
       <section className="relative overflow-hidden">
@@ -80,6 +86,21 @@ export default function LandingPage() {
           O KYVOR CLUB não substitui o acompanhamento de médicos, nutricionistas ou profissionais de educação física.
         </p>
       </section>
+
+      {!!plans.data?.length && (
+        <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6" aria-labelledby="plans-title">
+          <h2 id="plans-title" className="text-2xl font-bold tracking-tight sm:text-3xl">Planos</h2>
+          <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {plans.data.map((p) => (
+              <PlanCard key={p.id} plan={p} highlight={p.interval === 'yearly'} action={<ButtonLink className="w-full" to={`/register?plan=${p.id}`} variant={p.interval === 'yearly' ? 'primary' : 'outline'}>Começar agora</ButtonLink>} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      <div className="px-4 pb-16 sm:px-6">
+        <FaqSection />
+      </div>
     </>
   )
 }

@@ -21,7 +21,7 @@ const WINDOW_MIN = 15
 const Body = z.discriminatedUnion('action', [z.object({ action: z.literal('dispatch') }), z.object({ action: z.literal('test') })])
 
 function configureVapid() {
-  webpush.setVapidDetails(requireSecret('VAPID_SUBJECT'), requireSecret('VITE_VAPID_PUBLIC_KEY'), requireSecret('VAPID_PRIVATE_KEY'))
+  webpush.setVapidDetails(requireSecret('VAPID_SUBJECT'), requireSecret('VAPID_PUBLIC_KEY'), requireSecret('VAPID_PRIVATE_KEY'))
 }
 
 function nowBR(): { minutes: number; date: string } {
