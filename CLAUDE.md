@@ -12,7 +12,7 @@ Três ambientes: área do assinante, painel administrativo, backend/serviços in
 - Nunca remover funcionalidades existentes. Nunca substituir integrações reais por simulações.
 - **Nunca inventar chaves de API.** Integração sem credencial: deixar preparada, listar no `.env.example` e documentar em `docs/integrations.md`.
 - Funcionalidade só é "concluída" depois de testada. Nada de botões sem função.
-- Nada de dados fictícios em produção. Exemplos visuais só em `/dev/*` (rota inexistente no build de produção).
+- Nada de dados fictícios em produção. Exemplos visuais só em `/dev/*` (rota inexistente no build de produção) e no build separado de demonstração (`demo/`, `npm run build:demo`), que nunca vai para produção.
 - Antes de entregar: `npm run check` (typecheck + lint + testes unitários/integração + build). E2E: `npm run test:e2e`.
 
 ## Stack
@@ -61,7 +61,7 @@ Três ambientes: área do assinante, painel administrativo, backend/serviços in
 - Textos da interface em pt-BR; números/datas com `src/utils/format.ts` (fuso America/Sao_Paulo).
 
 ## PWA
-- Manifest em `public/manifest.webmanifest`; SW gerado pelo `vite-plugin-pwa` (generateSW).
+- Manifest em `public/manifest.webmanifest`; SW próprio em `src/sw/sw.ts` (`vite-plugin-pwa`, injectManifest): precache do app shell + Web Push.
 - O SW cacheia **somente** o app shell estático. Nenhuma resposta de API/Supabase em cache.
 - Atualização de versão com confirmação do usuário (`PwaUpdatePrompt`).
 
