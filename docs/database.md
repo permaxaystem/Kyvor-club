@@ -30,7 +30,7 @@
 - Conteúdo de catálogo (alimentos, exercícios, planos ativos): leitura para autenticados, escrita só admin.
 - Pagamentos e assinaturas: leitura do próprio usuário; escrita **somente** pelo service role (webhook).
 
-## Storage (Fase 2)
+## Storage
 - `progress-photos` (privado): caminho `<user_id>/<arquivo>`, políticas por prefixo.
 - `exercise-videos` (privado): leitura por assinantes ativos via URL assinada; escrita admin.
 - `meal-photos` (privado): uploads temporários para análise por IA.

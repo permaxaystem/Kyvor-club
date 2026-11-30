@@ -75,12 +75,12 @@ Envelope comum (`supabase/functions/_shared`):
 | Fase | Escopo | Status |
 |---|---|---|
 | 1 | Fundação e arquitetura | ✅ concluída |
-| 2 | Banco de dados e segurança (tabelas, RLS, buckets, testes de isolamento) | pendente |
-| 3 | Autenticação e anamnese (cadastro, login, recuperação, onboarding, consentimento) | pendente |
-| 4 | Motor nutricional e cardápio (cálculos, biblioteca TBCA/TACO, cardápio IA, lista de compras) | pendente |
-| 5 | Treinamento e biblioteca de vídeos | pendente |
-| 6 | Dashboard, hidratação, evolução, rotina e notificações | pendente |
-| 7 | Assistente Claude AI e análise de refeição por foto | pendente |
-| 8 | Assinaturas e pagamentos (Mercado Pago, landing de vendas, planos) | pendente |
-| 9 | Painel administrativo | pendente |
-| 10 | PWA final, testes completos e publicação | pendente |
+| 2 | Banco de dados e segurança (tabelas, RLS, buckets, testes de isolamento) | ✅ concluída |
+| 3 | Autenticação e anamnese (cadastro, login, recuperação, onboarding, consentimento) | ✅ concluída |
+| 4 | Motor nutricional e cardápio (cálculos, biblioteca TBCA/TACO, cardápio IA, lista de compras) | ✅ concluída |
+| 5 | Treinamento e biblioteca de vídeos | ✅ concluída |
+| 6 | Dashboard, hidratação, evolução, rotina e notificações | ✅ concluída |
+| 7 | Assistente Claude AI e análise de refeição por foto | ✅ concluída |
+| 8 | Assinaturas e pagamentos (Mercado Pago, landing de vendas, planos) | ✅ concluída |
+| 9 | Painel administrativo | ✅ concluída |
+| 10 | PWA final, testes completos e publicação | ✅ concluída |

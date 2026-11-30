@@ -70,6 +70,9 @@ Três ambientes: área do assinante, painel administrativo, backend/serviços in
 npm run dev          # desenvolvimento (http://localhost:5173)
 npm run check        # typecheck + lint + testes + build
 npm run test:e2e     # Playwright (PW_CHROME_CHANNEL=chrome para usar o Chrome instalado)
+# Fluxos do app (tests/e2e/app-*.spec.ts) rodam num build separado (dist-e2e) apontado para o
+# projeto fictício kyvor-e2e, com respostas simuladas por page.route em tests/e2e/support.
+# Esses dados são SÓ de teste: nunca importe tests/e2e/support no código do app.
 supabase start       # stack local (requer Docker + Supabase CLI)
 supabase db reset    # aplica migrations + seed localmente
 supabase functions serve

@@ -74,7 +74,7 @@ export function ExerciseLogger({ item, suggestion, done, onSave, onSubstitute, o
 
       {!done && (
         <div className="mt-3 space-y-2">
-          <div className="grid grid-cols-[2rem_1fr_1fr_1fr_2.5rem] gap-2 text-[11px] uppercase tracking-wider text-ash">
+          <div className="grid grid-cols-[2rem_repeat(3,minmax(0,1fr))_2.5rem] gap-2 text-[11px] uppercase tracking-wider text-ash">
             <span>Série</span>
             <span>Reps</span>
             <span>Carga (kg)</span>
@@ -82,11 +82,11 @@ export function ExerciseLogger({ item, suggestion, done, onSave, onSubstitute, o
             <span className="sr-only">Feita</span>
           </div>
           {rows.map((r, i) => (
-            <div key={i} className="grid grid-cols-[2rem_1fr_1fr_1fr_2.5rem] items-center gap-2">
+            <div key={i} className="grid grid-cols-[2rem_repeat(3,minmax(0,1fr))_2.5rem] items-center gap-2">
               <span className="text-sm text-ash">{i + 1}</span>
-              <input aria-label={`Repetições série ${i + 1}`} inputMode="numeric" value={r.reps} onChange={(e) => update(i, { reps: e.target.value })} className="h-9 rounded-lg border border-line bg-surface-2 px-2 text-sm" />
-              <input aria-label={`Carga série ${i + 1}`} inputMode="decimal" value={r.load} onChange={(e) => update(i, { load: e.target.value })} className="h-9 rounded-lg border border-line bg-surface-2 px-2 text-sm" />
-              <input aria-label={`RPE série ${i + 1}`} inputMode="numeric" placeholder="1–10" value={r.rpe} onChange={(e) => update(i, { rpe: e.target.value })} className="h-9 rounded-lg border border-line bg-surface-2 px-2 text-sm" />
+              <input aria-label={`Repetições série ${i + 1}`} inputMode="numeric" value={r.reps} onChange={(e) => update(i, { reps: e.target.value })} className="h-9 w-full min-w-0 rounded-lg border border-line bg-surface-2 px-2 text-sm" />
+              <input aria-label={`Carga série ${i + 1}`} inputMode="decimal" value={r.load} onChange={(e) => update(i, { load: e.target.value })} className="h-9 w-full min-w-0 rounded-lg border border-line bg-surface-2 px-2 text-sm" />
+              <input aria-label={`RPE série ${i + 1}`} inputMode="numeric" placeholder="1–10" value={r.rpe} onChange={(e) => update(i, { rpe: e.target.value })} className="h-9 w-full min-w-0 rounded-lg border border-line bg-surface-2 px-2 text-sm" />
               <button
                 type="button"
                 aria-label={`Marcar série ${i + 1} como feita`}

@@ -1,22 +1,72 @@
 # Deploy · KYVOR CLUB
 
-## Frontend na Vercel
-1. Importar o repositório na Vercel (framework detectado: Vite). `vercel.json` já define build, rewrites de SPA e headers de segurança (HSTS, nosniff, X-Frame-Options, Referrer-Policy, Permissions-Policy).
-2. *Settings > Environment Variables* (Production e Preview): `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_APP_URL`, `VITE_MERCADO_PAGO_PUBLIC_KEY`, `VITE_VAPID_PUBLIC_KEY`.
-3. *Settings > Domains*: adicionar o domínio próprio e configurar o DNS conforme indicado (A/CNAME). A Vercel emite o certificado HTTPS automaticamente.
-4. Atualizar no Supabase (*Auth > URL Configuration*) e em `ALLOWED_ORIGINS` o domínio final.
+Passo a passo para colocar o KYVOR CLUB em produção. Nenhuma credencial vem no código: cada chave abaixo é criada por você no painel do provedor.
 
-## Backend no Supabase
+## 1. Supabase (banco, Auth, Storage, Edge Functions)
+
+1. Crie o projeto em https://supabase.com (região recomendada: São Paulo, `sa-east-1`).
+2. Vincule e aplique as migrations (tabelas, RLS, buckets privados, funções, biblioteca de 60 exercícios e configurações padrão):
+   ```bash
+   supabase link --project-ref <PROJECT_REF>
+   supabase db push
+   ```
+3. *Authentication > URL Configuration*: **Site URL** = domínio do app; **Redirect URLs**: `https://<domínio>/reset-password` e `https://<domínio>/onboarding`.
+4. Segredos das Edge Functions (use um arquivo local fora do git, ex.: `supabase/.env.production`, com as chaves da seção *BACKEND* do `.env.example`):
+   ```bash
+   supabase secrets set --env-file ./supabase/.env.production
+   ```
+5. Deploy das funções (o `config.toml` já desliga a verificação de JWT apenas em `payment-webhook`, que valida a assinatura do Mercado Pago, e `send-notification`, que valida `x-cron-secret` ou o JWT do usuário):
+   ```bash
+   supabase functions deploy
+   ```
+
+## 2. Biblioteca de alimentos (obrigatória para gerar cardápios)
+
+O cardápio só usa alimentos com fonte oficial. Com menos de 30 alimentos ativos, a geração responde `409` com uma mensagem clara.
+
 ```bash
-supabase link --project-ref <ref>
-supabase db push                       # migrations
-supabase secrets set --env-file ./supabase/.env.production   # arquivo local, fora do git
-supabase functions deploy              # todas as Edge Functions
+node scripts/import-foods.mjs --source TACO --version "4a edicao 2011" --file taco.csv > supabase/foods_taco.sql
+psql "$DATABASE_URL" -f supabase/foods_taco.sql     # ou cole no SQL Editor
 ```
+O cabeçalho do CSV esperado está documentado no topo de `scripts/import-foods.mjs`. Alimentos avulsos podem ser cadastrados em *Admin > Alimentos* (fonte obrigatória).
 
-## Checklist antes de publicar (Fase 10)
-- `npm run check` e `npm run test:e2e` verdes.
-- Testes de isolamento RLS executados contra o banco.
-- Termos de uso e política de privacidade revisados por advogado.
-- Webhook do Mercado Pago testado em sandbox.
-- Lighthouse PWA/Performance/Accessibility.
+## 3. Primeiro administrador
+
+Cadastre-se normalmente pelo app e, no SQL Editor do Supabase:
+```sql
+update public.profiles set role = 'admin' where email = 'seu-email@dominio.com';
+```
+A mudança fica registrada em `audit_logs`. Depois disso, outros administradores são promovidos pelo próprio painel (*Admin > Usuários*).
+
+## 4. Planos e preços
+
+Em *Admin > Assinaturas > Planos*, crie os planos (valor em reais, intervalo, dias de teste, carência, benefícios e limites de IA). A landing page e a página de planos leem só planos ativos.
+
+## 5. Mercado Pago
+
+1. *Suas integrações > Credenciais*: copie o **Access Token** (`MERCADO_PAGO_ACCESS_TOKEN`) e a **Public Key** (`VITE_MERCADO_PAGO_PUBLIC_KEY`).
+2. *Webhooks*: URL `https://<PROJECT_REF>.supabase.co/functions/v1/payment-webhook`, eventos **Planos e assinaturas** e **Pagamentos**. Copie a **assinatura secreta** para `MERCADO_PAGO_WEBHOOK_SECRET`.
+3. Teste em sandbox com usuários de teste antes de trocar para as credenciais de produção.
+
+## 6. Lembretes (Web Push + agendador)
+
+1. `npx web-push generate-vapid-keys` → `VAPID_PUBLIC_KEY`/`VITE_VAPID_PUBLIC_KEY` (mesma chave pública) e `VAPID_PRIVATE_KEY`; defina `VAPID_SUBJECT=mailto:...`.
+2. Gere `CRON_SECRET` (`openssl rand -hex 32`) e configure nas Edge Functions.
+3. Ative as extensões `pg_cron` e `pg_net`, crie os dois segredos no Vault e rode `supabase/cron.sql` uma vez no SQL Editor (instruções no topo do arquivo). O disparo roda a cada 15 minutos, respeita horário de silêncio e remove inscrições expiradas.
+
+## 7. Frontend na Vercel
+
+1. Importe o repositório (framework Vite). `vercel.json` já define build, rewrites de SPA e headers de segurança.
+2. *Settings > Environment Variables* (Production e Preview): `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_APP_URL`, `VITE_MERCADO_PAGO_PUBLIC_KEY`, `VITE_VAPID_PUBLIC_KEY`.
+3. *Settings > Domains*: adicione o domínio e configure o DNS. O HTTPS é automático.
+4. Atualize `APP_URL` e `ALLOWED_ORIGINS` nas Edge Functions com o domínio final.
+
+## Checklist antes de publicar
+
+- [ ] `npm run check` e `npm run test:e2e` verdes.
+- [ ] Biblioteca TACO/TBCA importada e cardápio gerado com um usuário de teste.
+- [ ] Checkout, webhook, cancelamento e reativação testados no sandbox do Mercado Pago.
+- [ ] Notificação de teste recebida (Perfil > Notificações > Enviar teste) em Android e iPhone (app instalado).
+- [ ] Orçamento global de IA definido em *Admin > Inteligência artificial*.
+- [ ] Termos de uso e política de privacidade revisados por um advogado (LGPD, dados de saúde).
+- [ ] Lighthouse (PWA, Performance, Acessibilidade) no domínio final.

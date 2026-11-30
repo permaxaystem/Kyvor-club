@@ -114,7 +114,7 @@ export default function DashboardPage() {
       )}
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatCard label="Objetivo" value={x.health?.primary_goal ? goalLabels[x.health.primary_goal] : '—'} icon={<Target size={18} />} />
+        <StatCard label="Objetivo" value={x.health?.primary_goal ? (goalLabels[x.health.primary_goal] ?? '—') : '—'} icon={<Target size={18} />} />
         <StatCard label="Peso atual" value={currentWeight != null ? `${formatNumber(currentWeight, 1)} kg` : '—'} icon={<Scale size={18} />} hint={weights.at(-1) ? `em ${shortDate(weights.at(-1)!.measured_on)}` : undefined} />
         <StatCard label="Peso desejado" value={x.health?.target_weight_kg != null ? `${formatNumber(x.health.target_weight_kg, 1)} kg` : '—'} hint={currentWeight != null && x.health?.target_weight_kg != null ? `faltam ${formatNumber(Math.abs(currentWeight - x.health.target_weight_kg), 1)} kg` : undefined} />
         <StatCard label="Meta calórica" value={x.targets ? `${formatNumber(x.targets.target_kcal)} kcal` : '—'} hint={x.targets ? `restam ${formatNumber(Math.max(0, x.targets.target_kcal - consumed.kcal))} kcal` : undefined} />

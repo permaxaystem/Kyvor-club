@@ -2,7 +2,7 @@
 
 **Performance Intelligence.** Plataforma SaaS (PWA) de fitness, nutrição, emagrecimento e performance com inteligência artificial.
 
-> Status: **Fase 1 concluída** (fundação e arquitetura). Veja o roadmap em [`docs/architecture.md`](docs/architecture.md#roadmap).
+> Status: **10 fases concluídas.** Para publicar, configure as credenciais em [`docs/deployment.md`](docs/deployment.md). Capturas das telas em [`docs/screenshots`](docs/screenshots).
 
 ## Stack
 React 19 · Vite · TypeScript · Tailwind CSS v4 · React Router · React Hook Form · Zod · Recharts · Supabase (Postgres, Auth, Storage, Edge Functions, RLS) · Claude API · Mercado Pago · Vitest · Playwright · Vercel.
@@ -31,7 +31,9 @@ Catálogo de componentes (somente em desenvolvimento): http://localhost:5173/dev
 | `npm run typecheck` | Verificação de tipos |
 | `npm run lint` | Lint (oxlint) |
 | `npm test` | Testes unitários e de integração (Vitest) |
-| `npm run test:e2e` | Testes end-to-end (Playwright, desktop e mobile) |
+| `npm run test:e2e` | Testes end-to-end (Playwright, desktop e mobile; fluxos do app com backend simulado só nos testes) |
+| `E2E_SCREENSHOTS=1 npm run test:e2e` | Idem, salvando capturas em `docs/screenshots/` |
+| `npm run foods:import` | Gera SQL de importação da tabela TACO/TBCA |
 | `npm run check` | Tudo acima, exceto E2E |
 
 ## Estrutura

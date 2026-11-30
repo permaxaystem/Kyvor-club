@@ -2,6 +2,8 @@
 node_modules
 dist
 dist-ssr
+dist-e2e
+docs/screenshots/.tmp
 dev-dist
 *.local
 *.tsbuildinfo
