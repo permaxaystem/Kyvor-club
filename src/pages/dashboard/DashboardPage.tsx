@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { Button, ButtonLink, Card, CardHeader, ErrorState, ProgressBar, SectionSpinner, StatCard } from '@/components/ui'
 import { TrendChart } from '@/components/charts/TrendChart'
 import { MacroSummary } from '@/components/nutrition/MacroSummary'
+import { MaterialsCard } from '@/components/dashboard/MaterialsCard'
 import { errorMessage, sumMacros } from '@/components/nutrition/totals'
 import { useAuth } from '@/contexts/AuthContext'
 import { useToast } from '@/contexts/ToastContext'
@@ -205,6 +206,7 @@ export default function DashboardPage() {
           {weights.length > 1 ? <TrendChart data={weights.map((m) => ({ label: shortDate(m.measured_on), value: Number(m.weight_kg) }))} unit="kg" height={180} /> : <p className="mt-3 text-sm text-ash">Registre seu peso em Evolução para acompanhar a tendência.</p>}
         </Card>
       </div>
+      <MaterialsCard />
     </div>
   )
 }

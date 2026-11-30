@@ -11,6 +11,12 @@ import { startOfDayBR, startOfMonthBR } from './dates.ts'
 export type AiFeature = 'assistant' | 'meal_plan' | 'meal_swap' | 'workout' | 'progress' | 'food_photo'
 
 export const DEFAULT_MODEL = 'claude-opus-5-5'
+/** Preços oficiais por milhão de tokens (USD), usados se a tabela do painel não existir. */
+const DEFAULT_PRICING: Record<string, { input: number; output: number }> = {
+  'claude-opus-5-5': { input: 4, output: 20 },
+  'claude-sonnet-5-5': { input: 2, output: 10 },
+  'claude-haiku-5-5': { input: 0.1, output: 0.5 },
+}
 
 /** Regras fixas de segurança incluídas em TODOS os prompts. */
 export const SAFETY_RULES = `
@@ -113,7 +119,7 @@ export async function guardAi(admin: SupabaseClient, userId: string, feature: Ai
 }
 
 export function costUsd(settings: Map<string, unknown>, model: string, input: number, output: number): number {
-  const table = setting<Record<string, { input: number; output: number }>>(settings, 'ai.pricing_usd_per_mtok', {})
+  const table = setting<Record<string, { input: number; output: number }>>(settings, 'ai.pricing_usd_per_mtok', DEFAULT_PRICING)
   const p = table[model]
   if (!p) return 0
   return (input * p.input + output * p.output) / 1_000_000

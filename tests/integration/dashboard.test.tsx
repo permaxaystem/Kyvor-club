@@ -18,6 +18,7 @@ vi.mock('@/services/workouts', () => ({ getActiveWorkoutPlan: async () => ({ wor
 vi.mock('@/services/hydration', () => ({ getHydrationSettings: async () => ({ daily_goal_ml: 2500 }), listHydrationLogs: async () => [{ amount_ml: 500 }], addWater: vi.fn() }))
 vi.mock('@/services/routine', () => ({ listTasks: async () => [{ id: 't', title: 'Treinar' }], listTaskLogs: async () => [], setTaskDone: vi.fn(), autoCompleteSystemTask: vi.fn() }))
 vi.mock('@/services/evolution', () => ({ listBodyMetrics: async () => [] }))
+vi.mock('@/components/dashboard/MaterialsCard', () => ({ MaterialsCard: () => null }))
 vi.mock('@/services/notifications', () => ({ listNotifications: async () => [{ id: 'n', title: 'Hora de beber água', body: 'Registre um copo', url: '/hydration', read_at: null }], markNotificationRead: vi.fn() }))
 
 const { ToastProvider } = await import('@/contexts/ToastContext')
