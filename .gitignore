@@ -3,6 +3,7 @@ node_modules
 dist
 dist-ssr
 dist-e2e
+dist-demo
 docs/screenshots/.tmp
 dev-dist
 *.local

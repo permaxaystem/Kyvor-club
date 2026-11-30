@@ -33,6 +33,7 @@ Catálogo de componentes (somente em desenvolvimento): http://localhost:5173/dev
 | `npm test` | Testes unitários e de integração (Vitest) |
 | `npm run test:e2e` | Testes end-to-end (Playwright, desktop e mobile; fluxos do app com backend simulado só nos testes) |
 | `E2E_SCREENSHOTS=1 npm run test:e2e` | Idem, salvando capturas em `docs/screenshots/` |
+| `npm run build:demo` | Demonstração navegável com dados de exemplo e sem backend (`dist-demo/`, não é usada em produção) |
 | `npm run foods:import` | Gera SQL de importação da tabela TACO/TBCA |
 | `npm run check` | Tudo acima, exceto E2E |
 
