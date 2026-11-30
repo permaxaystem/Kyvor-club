@@ -1,4 +1,5 @@
 import { CreditCard } from 'lucide-react'
+import { cn } from '@/lib/cn'
 import { ButtonLink, EmptyState, ErrorState, SectionSpinner } from '@/components/ui'
 import { PlanCard } from '@/components/billing/PlanCard'
 import { FaqSection } from '@/components/billing/FaqSection'
@@ -24,7 +25,7 @@ export default function PricingPage() {
         ) : !plans.data?.length ? (
           <EmptyState icon={<CreditCard />} title="Planos em breve" description="Os planos ainda estão sendo configurados. Volte em instantes." />
         ) : (
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <div className={cn('grid gap-4 md:grid-cols-2 lg:grid-cols-3', plans.data.length === 2 && 'mx-auto max-w-4xl lg:grid-cols-2')}>
             {plans.data.map((p, i) => (
               <PlanCard
                 key={p.id}

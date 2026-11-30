@@ -64,8 +64,8 @@ function buildWorkout() {
   }
 }
 
-const plan = { id: id('c0000000', 1), slug: 'mensal', name: 'KYVOR Mensal', description: 'Acesso completo com assistente de IA.', interval: 'monthly', price_cents: 4990, currency: 'BRL', benefits: ['Cardápio semanal personalizado', 'Treinos com vídeos', 'Assistente de IA', 'Lembretes no celular'], ai_limits: { assistant_messages_per_day: 30, food_photos_per_month: 60, plan_generations_per_month: 4 }, features: {}, trial_days: 7, promo_price_cents: null, promo_ends_at: null, grace_days: 3, is_active: true, sort_order: 1 }
-const planYear = { ...plan, id: id('c0000000', 2), slug: 'anual', name: 'KYVOR Anual', interval: 'yearly', price_cents: 47900, description: 'Dois meses de economia.', sort_order: 2 }
+const plan = { id: id('c0000000', 1), slug: 'mensal', name: 'KYVOR Mensal', description: 'Acesso completo com assistente de IA.', interval: 'monthly', price_cents: 3990, currency: 'BRL', benefits: ['Cardápio semanal personalizado', 'Treinos com vídeos', 'Assistente de IA', 'Lembretes no celular'], ai_limits: { assistant_messages_per_day: 30, food_photos_per_month: 60, plan_generations_per_month: 4 }, features: {}, trial_days: 7, promo_price_cents: null, promo_ends_at: null, grace_days: 3, is_active: true, sort_order: 1 }
+const planYear = { ...plan, id: id('c0000000', 2), slug: 'anual', name: 'KYVOR Anual', interval: 'yearly', price_cents: 41990, description: 'Economize R$ 58,90 por ano.', sort_order: 2 }
 
 const weights = [84.6, 84.1, 83.9, 83.2, 82.8, 82.5, 81.9, 81.4]
 
@@ -97,8 +97,8 @@ export function tables(role: 'member' | 'admin' = 'member'): Record<string, unkn
     notification_settings: [{ user_id: UID, push_enabled: false, in_app_enabled: true, preferences: { meals: { enabled: true, times: [] }, hydration: { enabled: true, times: [] }, workout: { enabled: true, times: ['18:00'] } } }],
     push_subscriptions: [],
     subscription_plans: [plan, planYear],
-    subscriptions: [{ id: id('c1000000', 1), user_id: UID, plan_id: plan.id, coupon_id: null, status: 'active', provider_subscription_id: 'preapproval-e2e', price_cents: 4990, current_period_start: ts(-12), current_period_end: ts(18), grace_until: null, cancel_at_period_end: false, canceled_at: null, created_at: ts(-42), subscription_plans: plan }],
-    payments: [0, 1].map((i) => ({ id: id('c2000000', i + 1), user_id: UID, subscription_id: id('c1000000', 1), provider_payment_id: `e2e-${i + 1}`, status: 'approved', status_detail: 'accredited', amount_cents: 4990, currency: 'BRL', method: 'credit_card', paid_at: ts(-12 - i * 30), created_at: ts(-12 - i * 30) })),
+    subscriptions: [{ id: id('c1000000', 1), user_id: UID, plan_id: plan.id, coupon_id: null, status: 'active', provider_subscription_id: 'preapproval-e2e', price_cents: 3990, current_period_start: ts(-12), current_period_end: ts(18), grace_until: null, cancel_at_period_end: false, canceled_at: null, created_at: ts(-42), subscription_plans: plan }],
+    payments: [0, 1].map((i) => ({ id: id('c2000000', i + 1), user_id: UID, subscription_id: id('c1000000', 1), provider_payment_id: `e2e-${i + 1}`, status: 'approved', status_detail: 'accredited', amount_cents: 3990, currency: 'BRL', method: 'credit_card', paid_at: ts(-12 - i * 30), created_at: ts(-12 - i * 30) })),
     ai_conversations: [{ id: id('e0000000', 1), user_id: UID, title: 'Lanche da tarde sem lactose', archived: false, created_at: ts(-1), updated_at: ts(-1) }],
     ai_messages: [
       { id: id('e1000000', 1), conversation_id: id('e0000000', 1), role: 'user', content: 'Posso trocar o lanche da tarde por algo sem lactose?', proposed_action: null, action_status: null, created_at: ts(-1, '15:00') },
