@@ -1,4 +1,5 @@
 import { Bot, Droplets, Dumbbell, LineChart, Salad, ShieldCheck, CalendarCheck, Camera } from 'lucide-react'
+import { cn } from '@/lib/cn'
 import { ButtonLink, Card } from '@/components/ui'
 import { PlanCard } from '@/components/billing/PlanCard'
 import { FaqSection } from '@/components/billing/FaqSection'
@@ -15,6 +16,15 @@ const features = [
   { icon: Bot, title: 'Assistente Claude AI', text: 'Tire dúvidas sobre sua alimentação e treino com um assistente que conhece seu plano.' },
   { icon: Camera, title: 'Refeição por foto', text: 'Fotografe o prato e receba uma estimativa de calorias para confirmar antes de salvar.' },
   { icon: ShieldCheck, title: 'Privacidade em primeiro lugar', text: 'Dados de saúde tratados como dados sensíveis, conforme a LGPD, com consentimento e controle total.' },
+]
+
+/** Capturas reais das telas do app (geradas com dados de exemplo pelos testes E2E). */
+const screens = [
+  { src: '/landing/mobile-painel.webp', title: 'Painel do dia', text: 'Metas, macros, água e treino de hoje em uma tela.' },
+  { src: '/landing/mobile-cardapio.webp', title: 'Cardápio semanal', text: 'Refeições com quantidades e troca por outra opção.' },
+  { src: '/landing/mobile-treinos.webp', title: 'Treinos', text: 'Séries, cargas sugeridas e vídeos dos exercícios.' },
+  { src: '/landing/mobile-hidratacao.webp', title: 'Hidratação', text: 'Um copo digital que enche a cada registro.' },
+  { src: '/landing/mobile-evolucao.webp', title: 'Evolução', text: 'Gráficos de peso e medidas ao longo do tempo.' },
 ]
 
 const steps = [
@@ -48,6 +58,46 @@ export default function LandingPage() {
             </ButtonLink>
           </div>
         </div>
+        <div className="mx-auto hidden max-w-6xl px-4 pb-8 sm:px-6 md:block">
+          <figure className="animate-slide-up overflow-hidden rounded-card border border-line bg-surface shadow-2xl shadow-lime/5">
+            <div aria-hidden className="flex items-center gap-1.5 border-b border-line px-4 py-3">
+              <span className="h-2.5 w-2.5 rounded-full bg-line" />
+              <span className="h-2.5 w-2.5 rounded-full bg-line" />
+              <span className="h-2.5 w-2.5 rounded-full bg-line" />
+            </div>
+            <img
+              src="/landing/desktop-painel.webp"
+              alt="Painel do KYVOR CLUB no computador, com objetivo, peso, meta calórica, macros do dia, próxima refeição, treino e hidratação"
+              width={1600}
+              height={1000}
+              loading="lazy"
+              className="block h-auto w-full"
+            />
+          </figure>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6" aria-labelledby="screens-title">
+        <h2 id="screens-title" className="text-2xl font-bold sm:text-3xl">
+          Por dentro do app
+        </h2>
+        <p className="mt-2 max-w-2xl text-ash">Funciona no celular como um aplicativo: instale direto pelo navegador, sem loja.</p>
+        <ul className="-mx-4 mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-5 lg:overflow-visible lg:px-0">
+          {screens.map((s) => (
+            <li key={s.src} className="w-[62%] shrink-0 snap-center sm:w-[40%] lg:w-auto">
+              <figure>
+                <div className="overflow-hidden rounded-[1.75rem] border-4 border-surface-2 bg-surface shadow-xl">
+                  <img src={s.src} alt={`Tela ${s.title} do KYVOR CLUB no celular`} width={780} height={1688} loading="lazy" className="block h-auto w-full" />
+                </div>
+                <figcaption className="mt-3">
+                  <span className="block font-semibold">{s.title}</span>
+                  <span className="text-sm text-ash">{s.text}</span>
+                </figcaption>
+              </figure>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-4 text-xs text-ash">Imagens ilustrativas das telas reais do app, com dados de exemplo.</p>
       </section>
 
       <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6" aria-labelledby="features-title">
@@ -90,7 +140,7 @@ export default function LandingPage() {
       {!!plans.data?.length && (
         <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6" aria-labelledby="plans-title">
           <h2 id="plans-title" className="text-2xl font-bold tracking-tight sm:text-3xl">Planos</h2>
-          <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <div className={cn('mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3', plans.data.length === 2 && 'mx-auto max-w-4xl lg:grid-cols-2')}>
             {plans.data.map((p) => (
               <PlanCard key={p.id} plan={p} highlight={p.interval === 'yearly'} action={<ButtonLink className="w-full" to={`/register?plan=${p.id}`} variant={p.interval === 'yearly' ? 'primary' : 'outline'}>Começar agora</ButtonLink>} />
             ))}
