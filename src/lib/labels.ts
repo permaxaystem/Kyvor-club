@@ -77,3 +77,22 @@ export const FOOD_CATEGORIES: { key: string; label: string; emoji: string; items
 export const COMMON_ALLERGENS = ['Leite', 'Ovo', 'Amendoim', 'Castanhas', 'Soja', 'Trigo', 'Peixes', 'Crustáceos', 'Gergelim']
 export const COMMON_INTOLERANCES = ['Lactose', 'Glúten', 'FODMAPs', 'Frutose']
 export const DIET_STYLES = ['Vegetariana', 'Vegana', 'Sem carne vermelha', 'Sem carne suína', 'Kosher', 'Halal']
+
+/** Grupos de alimentos usados pela TACO/TBCA (categoria da biblioteca nutricional). */
+export const FOOD_DB_CATEGORIES = [
+  'Cereais e derivados',
+  'Verduras, hortaliças e derivados',
+  'Frutas e derivados',
+  'Gorduras e óleos',
+  'Pescados e frutos do mar',
+  'Carnes e derivados',
+  'Leite e derivados',
+  'Bebidas',
+  'Ovos e derivados',
+  'Produtos açucarados',
+  'Miscelâneas',
+  'Outros alimentos industrializados',
+  'Alimentos preparados',
+  'Leguminosas e derivados',
+  'Nozes e sementes',
+] as const

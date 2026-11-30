@@ -31,8 +31,19 @@ export async function invokeEdgeFunction<TResponse, TBody extends object = objec
 ): Promise<TResponse> {
   const { data, error } = await requireSupabase().functions.invoke<{ ok: boolean; data?: TResponse; error?: { code: string; message: string } }>(name, { body })
   if (error) {
-    const status = (error as { context?: { status?: number } }).context?.status ?? 500
-    throw new EdgeFunctionError('Não foi possível concluir a operação. Tente novamente.', status, 'invoke_failed')
+    const ctx = (error as { context?: Response }).context
+    const status = ctx?.status ?? 500
+    let payload: { error?: { code?: string; message?: string } } | null = null
+    try {
+      if (ctx && typeof ctx.json === 'function') payload = await ctx.clone().json()
+    } catch {
+      payload = null
+    }
+    throw new EdgeFunctionError(
+      payload?.error?.message ?? 'Não foi possível concluir a operação. Tente novamente.',
+      status,
+      payload?.error?.code ?? 'invoke_failed',
+    )
   }
   if (!data?.ok || data.data === undefined) {
     throw new EdgeFunctionError(data?.error?.message ?? 'Resposta inválida do servidor.', 400, data?.error?.code ?? 'invalid_response')
