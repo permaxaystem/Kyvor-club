@@ -9,7 +9,7 @@ export type Requirement = 'auth' | 'onboarded' | 'subscribed' | 'admin'
 
 export type AccessDecision =
   | { allow: true }
-  | { allow: false; redirectTo: string; reason: 'unauthenticated' | 'onboarding' | 'subscription' | 'forbidden' | 'not_configured' }
+  | { allow: false; redirectTo: string; reason: 'unauthenticated' | 'onboarding' | 'subscription' | 'forbidden' | 'not_configured' | 'blocked' }
 
 export interface AccessInput {
   configured: boolean
@@ -30,6 +30,8 @@ export function decideAccess(input: AccessInput, requirements: Requirement[]): A
   if (!input.authenticated) return { allow: false, redirectTo: '/login', reason: 'unauthenticated' }
 
   const { profile } = input
+
+  if (profile?.blocked) return { allow: false, redirectTo: '/blocked', reason: 'blocked' }
 
   if (requirements.includes('admin')) {
     return profile?.role === 'admin' ? { allow: true } : { allow: false, redirectTo: '/dashboard', reason: 'forbidden' }

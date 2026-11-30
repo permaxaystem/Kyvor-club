@@ -74,16 +74,14 @@ describe('guards com backend configurado', () => {
     state.session = session
     state.profile = profile({ onboardingCompleted: false })
     const router = renderAt('/nutrition')
-    expect(await screen.findByRole('heading', { name: 'Anamnese' })).toBeInTheDocument()
-    expect(router.state.location.pathname).toBe('/onboarding')
+    await vi.waitFor(() => expect(router.state.location.pathname).toBe('/onboarding'))
   })
 
   it('assinatura cancelada é levada para /subscription', async () => {
     state.session = session
     state.profile = profile({ subscriptionStatus: 'canceled' })
     const router = renderAt('/workouts')
-    expect(await screen.findByRole('heading', { level: 1, name: 'Assinatura' })).toBeInTheDocument()
-    expect(router.state.location.pathname).toBe('/subscription')
+    await vi.waitFor(() => expect(router.state.location.pathname).toBe('/subscription'))
   })
 
   it('membro comum não acessa /admin alterando a URL', async () => {

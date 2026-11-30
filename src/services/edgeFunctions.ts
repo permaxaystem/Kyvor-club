@@ -8,6 +8,7 @@ export type EdgeFunctionName =
   | 'estimate-food'
   | 'manage-subscription'
   | 'send-notification'
+  | 'manage-account'
 
 export class EdgeFunctionError extends Error {
   readonly status: number

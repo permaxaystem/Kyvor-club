@@ -99,6 +99,7 @@ create table public.food_preferences (
   meal_times jsonb not null default '{}',
   favorite_foods text[] not null default '{}',
   disliked_foods text[] not null default '{}',
+  disliked_meals text[] not null default '{}',
   prep_preference text check (prep_preference in ('quick', 'elaborate', 'mixed')),
   budget text check (budget in ('low', 'medium', 'high')),
   eating_out_frequency text check (eating_out_frequency in ('never', 'rarely', 'weekly', 'often', 'daily')),

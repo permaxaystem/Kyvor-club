@@ -101,6 +101,7 @@ export const routes: RouteObject[] = [
     ],
   },
   ...(import.meta.env.DEV ? [{ path: '/dev/design-system', element: page(() => import('@/pages/dev/DesignSystemPage')) }] : []),
+  { path: '/blocked', element: page(() => import('@/pages/public/BlockedPage')) },
   { path: '*', element: page(() => import('@/pages/public/NotFoundPage')) },
 ]
 
