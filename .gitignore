@@ -1,0 +1,30 @@
+# Dependências e build
+node_modules
+dist
+dist-ssr
+dev-dist
+*.local
+*.tsbuildinfo
+
+# Ambiente (segredos)
+.env
+.env.*
+!.env.example
+
+# Testes
+coverage
+test-results
+playwright-report
+blob-report
+playwright/.cache
+
+# Supabase local
+supabase/.branches
+supabase/.temp
+
+# Editor / SO
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.log

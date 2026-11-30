@@ -1,0 +1,18 @@
+import { RouterProvider } from 'react-router-dom'
+import { AuthProvider } from '@/contexts/AuthContext'
+import { ToastProvider } from '@/contexts/ToastContext'
+import { createAppRouter } from '@/routes/router'
+import { PwaUpdatePrompt } from '@/components/layout/PwaUpdatePrompt'
+
+const router = createAppRouter()
+
+export default function App() {
+  return (
+    <ToastProvider>
+      <AuthProvider>
+        <RouterProvider router={router} />
+        {import.meta.env.PROD && <PwaUpdatePrompt />}
+      </AuthProvider>
+    </ToastProvider>
+  )
+}
