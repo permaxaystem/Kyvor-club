@@ -47,6 +47,8 @@ export const routes: RouteObject[] = [
       },
       // Acessada pelo link de recuperação (sessão temporária de recovery).
       { path: '/reset-password', element: page(() => import('@/pages/auth/ResetPasswordPage')) },
+      // Destino do link do e-mail de convite (token_hash, compatível com PKCE).
+      { path: '/auth/confirm', element: page(() => import('@/pages/auth/ConfirmEmailLinkPage')) },
     ],
   },
   {

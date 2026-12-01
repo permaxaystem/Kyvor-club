@@ -14,6 +14,8 @@ const svc = vi.hoisted(() => ({
   saveCoupon: vi.fn(async () => {}),
   listSubscriptions: vi.fn(async () => []),
   getAdminMetrics: vi.fn(),
+  inviteCourtesyUser: vi.fn(async () => ({ user_id: 'u9', existing: false, invite_sent: true })),
+  revokeCourtesy: vi.fn(async () => {}),
 }))
 vi.mock('@/services/admin', () => svc)
 
@@ -40,6 +42,37 @@ describe('painel administrativo', () => {
     await waitFor(() => expect(svc.setUserAccess).toHaveBeenCalledWith('u1', 'member', 'blocked'))
     await userEvent.type(screen.getByLabelText('Buscar usuários'), 'ana')
     await waitFor(() => expect(svc.searchUsers).toHaveBeenLastCalledWith('ana', 25, 0))
+  })
+
+  it('usuários: convida com acesso cortesia (sem cobrança) e revoga', async () => {
+    svc.searchUsers.mockResolvedValue([
+      { id: 'u1', full_name: 'Ana Lima', email: 'ana@x.com', role: 'member', status: 'active', onboarding_completed: true, created_at: '2026-11-01', subscription_status: 'active', plan_name: 'Mensal', ai_cost_30d_usd: 0, total: 1, courtesy_active: true, courtesy_until: null },
+    ])
+    svc.listAllPlans.mockResolvedValue([{ id: 'p1', name: 'Mensal', is_active: true }, { id: 'p2', name: 'Anual', is_active: false }] as never)
+    renderPage(<AdminUsersPage />)
+    expect(await screen.findByText('Cortesia sem prazo')).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Convidar usuário' }))
+    let dialog = screen.getByRole('dialog')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Liberar e enviar convite' }))
+    expect(await within(dialog).findByText('Informe um e-mail válido')).toBeInTheDocument()
+    expect(within(dialog).getAllByText('Escolha o plano')).toHaveLength(2) // opção vazia + erro
+    expect(svc.inviteCourtesyUser).not.toHaveBeenCalled()
+
+    await userEvent.type(within(dialog).getByLabelText('Nome'), 'Bruno')
+    await userEvent.type(within(dialog).getByLabelText('E-mail *'), ' Bruno@X.com ')
+    await within(dialog).findByRole('option', { name: 'Anual (inativo)' })
+    await userEvent.selectOptions(within(dialog).getByLabelText('Plano liberado *'), 'p1')
+    await userEvent.selectOptions(within(dialog).getByLabelText('Duração *'), '0')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Liberar e enviar convite' }))
+    await waitFor(() => expect(svc.inviteCourtesyUser).toHaveBeenCalledWith({ email: 'bruno@x.com', fullName: 'Bruno', planId: 'p1', months: null }))
+    expect(await screen.findByText('Acesso cortesia liberado')).toBeInTheDocument()
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+
+    await userEvent.click(screen.getByRole('button', { name: 'Revogar cortesia' }))
+    dialog = screen.getByRole('dialog')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Revogar' }))
+    await waitFor(() => expect(svc.revokeCourtesy).toHaveBeenCalledWith('u1'))
   })
 
   it('planos: cria plano com preço em centavos e limites de IA', async () => {

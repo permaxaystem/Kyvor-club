@@ -1,4 +1,5 @@
 import { requireSupabase } from '@/lib/supabase'
+import { invokeEdgeFunction } from '@/services/edgeFunctions'
 import type { CouponRow, ExerciseRow, ExerciseVideoRow, FoodRow, PaymentRow, PlanRow, SubscriptionRow } from '@/types/domain'
 
 const db = () => requireSupabase()
@@ -43,10 +44,39 @@ export interface AdminUserRow {
   plan_name: string | null
   ai_cost_30d_usd: number
   total: number
+  /** Acesso atual liberado pelo admin, sem cobrança. */
+  courtesy_active?: boolean
+  /** Fim da cortesia; null = sem prazo. */
+  courtesy_until?: string | null
 }
 export const searchUsers = async (q: string, limit = 25, offset = 0) => unwrap<AdminUserRow[]>(await db().rpc('admin_users', { q: q.trim() || null, lim: limit, off: offset }))
 export async function setUserAccess(userId: string, role: 'member' | 'admin', status: 'active' | 'blocked') {
   const { error } = await db().rpc('admin_set_user_access', { target: userId, new_role: role, new_status: status })
+  if (error) throw error
+}
+
+/* ------------------------------ Acesso cortesia ------------------------------ */
+export interface CourtesyInviteInput {
+  email: string
+  fullName?: string
+  planId: string
+  /** Duração em meses; null = sem prazo (até revogar). */
+  months: number | null
+}
+export interface CourtesyInviteResult { user_id: string; existing: boolean; invite_sent: boolean }
+
+/** Libera acesso sem cobrança e, se a conta não existir, envia o convite por e-mail (Edge Function). */
+export const inviteCourtesyUser = (input: CourtesyInviteInput) =>
+  invokeEdgeFunction<CourtesyInviteResult>('admin-invite-user', {
+    action: 'invite',
+    email: input.email,
+    full_name: input.fullName || undefined,
+    plan_id: input.planId,
+    months: input.months,
+  })
+
+export async function revokeCourtesy(userId: string) {
+  const { error } = await db().rpc('admin_revoke_courtesy', { target: userId })
   if (error) throw error
 }
 

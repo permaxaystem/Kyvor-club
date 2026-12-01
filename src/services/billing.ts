@@ -43,6 +43,9 @@ export function isMercadoPagoUrl(url: string): boolean {
   }
 }
 
+/** Acesso liberado pelo administrador, sem cobrança. */
+export const isCourtesy = (s: { provider?: string | null } | null | undefined) => s?.provider === 'courtesy'
+
 export const SUBSCRIPTION_STATUS_LABEL: Record<SubscriptionRow['status'], string> = {
   pending: 'Aguardando pagamento',
   trialing: 'Período de teste',

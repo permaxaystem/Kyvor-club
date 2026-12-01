@@ -7,7 +7,7 @@ import { errorMessage } from '@/components/nutrition/totals'
 import { useAuth } from '@/contexts/AuthContext'
 import { useToast } from '@/contexts/ToastContext'
 import { useAsync } from '@/hooks/useAsync'
-import { cancelSubscription, getMySubscriptions, isMercadoPagoUrl, listActivePlans, listMyPayments, PAYMENT_STATUS_LABEL, quotePlan, reactivateSubscription, startCheckout, SUBSCRIPTION_STATUS_LABEL, syncSubscription, type Quote } from '@/services/billing'
+import { cancelSubscription, getMySubscriptions, isCourtesy, isMercadoPagoUrl, listActivePlans, listMyPayments, PAYMENT_STATUS_LABEL, quotePlan, reactivateSubscription, startCheckout, SUBSCRIPTION_STATUS_LABEL, syncSubscription, type Quote } from '@/services/billing'
 import type { SubscriptionRow } from '@/types/domain'
 import { formatCurrencyBRL, formatDate } from '@/utils/format'
 
@@ -90,18 +90,19 @@ export default function SubscriptionPage() {
           <CardHeader
             icon={<ShieldCheck size={18} />}
             title={current.subscription_plans?.name ?? 'Plano'}
-            subtitle={`${formatCurrencyBRL(current.price_cents)} / ${current.subscription_plans?.interval === 'yearly' ? 'ano' : 'mês'}`}
+            subtitle={isCourtesy(current) ? 'Acesso cortesia · sem cobrança' : `${formatCurrencyBRL(current.price_cents)} / ${current.subscription_plans?.interval === 'yearly' ? 'ano' : 'mês'}`}
             action={<Badge tone={current.status === 'active' || current.status === 'trialing' ? 'lime' : 'warning'}>{current.cancel_at_period_end ? 'Cancelamento agendado' : SUBSCRIPTION_STATUS_LABEL[current.status]}</Badge>}
           />
           <div className="mt-3 space-y-1 text-sm text-ash">
-            {current.current_period_end && <p>{current.cancel_at_period_end || current.status === 'canceled' ? 'Acesso até' : current.status === 'trialing' ? 'Teste grátis até' : 'Próxima renovação'}: <span className="text-white">{formatDate(current.current_period_end, { dateStyle: 'long' })}</span></p>}
+            {isCourtesy(current) && <p>{current.current_period_end ? <>Acesso liberado até <span className="text-white">{formatDate(current.current_period_end, { dateStyle: 'long' })}</span>.</> : 'Acesso liberado sem data de término.'} Nenhum valor será cobrado.</p>}
+            {!isCourtesy(current) && current.current_period_end && <p>{current.cancel_at_period_end || current.status === 'canceled' ? 'Acesso até' : current.status === 'trialing' ? 'Teste grátis até' : 'Próxima renovação'}: <span className="text-white">{formatDate(current.current_period_end, { dateStyle: 'long' })}</span></p>}
             {current.grace_until && ['past_due', 'grace_period'].includes(current.status) && (
               <p className="flex items-center gap-2 text-warning">
                 <AlertTriangle size={14} /> Pagamento não confirmado. Regularize no Mercado Pago até {formatDate(current.grace_until, { dateStyle: 'long' })} para não perder o acesso.
               </p>
             )}
           </div>
-          <div className="mt-4 flex flex-wrap gap-2">
+          {!isCourtesy(current) && <div className="mt-4 flex flex-wrap gap-2">
             {current.cancel_at_period_end || current.status === 'canceled' ? (
               <Button loading={busy === 'reactivate'} onClick={() => run('reactivate', async () => redirectTo((await reactivateSubscription()).init_point))}>
                 Reativar assinatura
@@ -111,7 +112,7 @@ export default function SubscriptionPage() {
                 Cancelar assinatura
               </Button>
             )}
-          </div>
+          </div>}
         </Card>
       ) : (
         <>

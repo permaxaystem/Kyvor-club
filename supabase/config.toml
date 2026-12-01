@@ -24,7 +24,7 @@ port = 54323
 [auth]
 enabled = true
 site_url = "http://localhost:5173"
-additional_redirect_urls = ["http://localhost:5173/reset-password", "http://localhost:5173/onboarding"]
+additional_redirect_urls = ["http://localhost:5173/reset-password", "http://localhost:5173/onboarding", "http://localhost:5173/auth/confirm"]
 jwt_expiry = 3600
 enable_refresh_token_rotation = true
 refresh_token_reuse_interval = 10
@@ -38,6 +38,12 @@ double_confirm_changes = true
 enable_confirmations = true
 secure_password_change = true
 max_frequency = "60s"
+
+# Convite com acesso cortesia (Admin > Usuários > Convidar usuário). O link usa token_hash e a rota
+# /auth/confirm do app (compatível com PKCE). Em produção, cole o mesmo HTML no Dashboard.
+[auth.email.template.invite]
+subject = "Seu acesso ao KYVOR CLUB está liberado"
+content_path = "./supabase/templates/invite.html"
 
 [auth.rate_limit]
 email_sent = 4

@@ -8,6 +8,7 @@ Todas as integrações são reais e já estão implementadas. Nenhuma chave foi 
 | Claude API (cardápio, ficha de treino, assistente, foto de refeição, relatório) | `supabase/functions/_shared/ai.ts` | `ANTHROPIC_API_KEY` (só no backend) | Funções de IA respondem 503; motor determinístico continua calculando metas |
 | Mercado Pago (assinaturas recorrentes) | `manage-subscription`, `payment-webhook` | `MERCADO_PAGO_ACCESS_TOKEN`, `MERCADO_PAGO_WEBHOOK_SECRET`, `VITE_MERCADO_PAGO_PUBLIC_KEY` | Checkout indisponível; nada é liberado sem confirmação do provedor |
 | Web Push | `send-notification`, `src/sw/sw.ts` | `VAPID_PUBLIC_KEY`, `VITE_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Lembretes continuam no app (in-app) |
+| Convite com acesso cortesia | `admin-invite-user`, `supabase/templates/invite.html` | `SUPABASE_SERVICE_ROLE_KEY` (já usado) + modelo *Invite user* no Dashboard | Botão responde com erro claro; nada é liberado sem a função |
 | Agendador de lembretes | `supabase/cron.sql` | `CRON_SECRET` (+ Vault) | Lembretes não disparam sozinhos |
 | CORS / retorno do checkout | `_shared/http.ts` | `ALLOWED_ORIGINS`, `APP_URL` | Chamadas de outras origens são recusadas |
 

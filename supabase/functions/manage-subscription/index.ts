@@ -27,7 +27,7 @@ const Body = z.discriminatedUnion('action', [
 ])
 
 type Plan = PlanPricing & { name: string; is_active: boolean }
-type Sub = SubState & { id: string; plan_id: string; provider_subscription_id: string | null; coupon_id: string | null; created_at: string }
+type Sub = SubState & { id: string; plan_id: string; provider?: string; provider_subscription_id: string | null; coupon_id: string | null; created_at: string }
 
 async function loadPlan(admin: SupabaseClient, planId: string): Promise<Plan> {
   const { data } = await admin.from('subscription_plans').select('*').eq('id', planId).maybeSingle()
@@ -106,8 +106,11 @@ async function sync(admin: SupabaseClient, userId: string) {
   return { status: patch?.status ?? sub.status, provider_status: pre.status }
 }
 
+const COURTESY_ERROR = () => new HttpError(409, 'courtesy_access', 'Seu acesso é cortesia e não tem cobrança. Fale com o suporte para alterá-lo.')
+
 async function cancel(admin: SupabaseClient, userId: string) {
   const sub = await currentSub(admin, userId)
+  if (sub?.provider === 'courtesy') throw COURTESY_ERROR()
   if (!sub || !hasAccess(sub) || sub.cancel_at_period_end) throw new HttpError(409, 'nothing_to_cancel', 'Não há assinatura ativa para cancelar.')
   if (sub.provider_subscription_id) await updatePreapprovalStatus(sub.provider_subscription_id, 'cancelled')
   const { error } = await admin.from('subscriptions').update({ cancel_at_period_end: true, canceled_at: new Date().toISOString() }).eq('id', sub.id)
@@ -117,6 +120,7 @@ async function cancel(admin: SupabaseClient, userId: string) {
 
 async function reactivate(admin: SupabaseClient, user: User) {
   const sub = await currentSub(admin, user.id)
+  if (sub?.provider === 'courtesy') throw COURTESY_ERROR()
   if (!sub || !sub.cancel_at_period_end || !hasAccess(sub)) throw new HttpError(409, 'cannot_reactivate', 'Escolha um plano para assinar novamente.')
   // Nova recorrência começando quando o período atual termina: sem cobrança duplicada.
   const start = sub.current_period_end && new Date(sub.current_period_end) > new Date() ? sub.current_period_end : undefined

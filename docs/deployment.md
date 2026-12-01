@@ -10,7 +10,8 @@ Passo a passo para colocar o KYVOR CLUB em produção. Nenhuma credencial vem no
    supabase link --project-ref <PROJECT_REF>
    supabase db push
    ```
-3. *Authentication > URL Configuration*: **Site URL** = domínio do app; **Redirect URLs**: `https://<domínio>/reset-password` e `https://<domínio>/onboarding`.
+3. *Authentication > URL Configuration*: **Site URL** = domínio do app; **Redirect URLs**: `https://<domínio>/reset-password`, `https://<domínio>/onboarding` e `https://<domínio>/auth/confirm`.
+   *Authentication > Emails > Invite user*: cole o conteúdo de `supabase/templates/invite.html` (assunto sugerido: "Seu acesso ao KYVOR CLUB está liberado"). Esse modelo é usado pelo botão **Convidar usuário** do painel (acesso cortesia); sem ele, o link padrão do Supabase não abre a sessão no app, que usa o fluxo PKCE. Para enviar mais que poucos e-mails por hora, configure um SMTP próprio em *Authentication > Emails > SMTP Settings*.
 4. Segredos das Edge Functions (use um arquivo local fora do git, ex.: `supabase/.env.production`, com as chaves da seção *BACKEND* do `.env.example`):
    ```bash
    supabase secrets set --env-file ./supabase/.env.production
@@ -41,6 +42,10 @@ A mudança fica registrada em `audit_logs`. Depois disso, outros administradores
 ## 4. Planos e preços
 
 Em *Admin > Assinaturas > Planos*, crie os planos (valor em reais, intervalo, dias de teste, carência, benefícios e limites de IA). A landing page e a página de planos leem só planos ativos.
+
+### Acesso cortesia (sem cobrança)
+
+Em *Admin > Usuários*, **Convidar usuário** libera o app para um e-mail sem cobrar nada: escolha o plano (define os limites de IA) e a duração (1, 3, 6 ou 12 meses, ou sem prazo). Se a pessoa ainda não tem conta, recebe o e-mail de convite para criar a senha e aceitar os termos; se já tem, o acesso vale na hora. Na lista, **Liberar cortesia** e **Revogar cortesia** fazem o mesmo para contas existentes. Tudo fica em `audit_logs` (`courtesy_granted`/`courtesy_revoked`). A cortesia não entra no MRR (valor zero) e não é aceita para quem já tem assinatura paga ativa.
 
 ## 5. Mercado Pago
 
