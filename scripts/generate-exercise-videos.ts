@@ -6,8 +6,8 @@
  * Fluxo de segurança/qualidade:
  *  - Todo vídeo nasce OCULTO (is_active = false) e marcado como ai_generated. Assinantes só o veem
  *    depois que um administrador assistir e publicar em Admin > Vídeos.
- *  - O exercício é vinculado ao vídeo apenas se ainda não tiver vídeo. Com --replace, o novo vídeo é
- *    criado oculto e o vínculo é trocado manualmente em Admin > Exercícios.
+ *  - O exercício é vinculado ao vídeo se ainda não tiver vídeo, ou se o atual for de IA e nunca tiver
+ *    sido publicado (o anterior é apagado). Vídeo publicado ou manual nunca é substituído pelo script.
  *  - Cada geração registra modelo, custo, latência e status em ai_usage e ai_generations.
  *  - Sem --confirm o script só lista os exercícios e o custo estimado (nada é gasto).
  *
@@ -108,6 +108,29 @@ async function generate(ex: LibraryExercise): Promise<{ bytes: Uint8Array; laten
   return { bytes, latency: Date.now() - started }
 }
 
+/**
+ * Vincula o vídeo novo ao exercício. Se o exercício não tem vídeo, vincula. Se tem um vídeo anterior
+ * gerado por IA e ainda OCULTO (nunca publicado), troca pelo novo e apaga o anterior (registro e arquivo).
+ * Vídeo publicado ou enviado manualmente nunca é substituído aqui: o admin troca em Admin > Exercícios.
+ */
+async function linkVideo(ex: LibraryExercise, videoId: string) {
+  const cur = await supabase().from('exercises').select('video_id').eq('id', ex.id).single()
+  if (cur.error) return console.warn(`${ex.name}: vídeo criado, mas não vinculado (${cur.error.message})`)
+  const oldId = (cur.data as { video_id: string | null }).video_id
+  if (oldId) {
+    const old = await supabase().from('exercise_videos').select('id, storage_path, ai_generated, is_active').eq('id', oldId).single()
+    const o = old.data as { id: string; storage_path: string; ai_generated: boolean; is_active: boolean } | null
+    if (!o || !o.ai_generated || o.is_active) return console.warn(`${ex.name}: já tem vídeo publicado/manual; novo vídeo criado oculto e não vinculado.`)
+    const upd = await supabase().from('exercises').update({ video_id: videoId }).eq('id', ex.id).eq('video_id', oldId)
+    if (upd.error) return console.warn(`${ex.name}: vídeo criado, mas não vinculado (${upd.error.message})`)
+    await supabase().from('exercise_videos').delete().eq('id', o.id)
+    await supabase().storage.from('exercise-videos').remove([o.storage_path])
+    return
+  }
+  const link = await supabase().from('exercises').update({ video_id: videoId }).eq('id', ex.id).is('video_id', null)
+  if (link.error) console.warn(`${ex.name}: vídeo criado, mas não vinculado (${link.error.message})`)
+}
+
 /** Envia o MP4, cria o registro oculto e vincula ao exercício se ele ainda não tiver vídeo. */
 async function upload(entry: Omit<ManifestEntry, 'file'>, bytes: Uint8Array): Promise<string> {
   const ex = entry.exercise
@@ -135,8 +158,7 @@ async function upload(entry: Omit<ManifestEntry, 'file'>, bytes: Uint8Array): Pr
     throw new Error(`registro: ${ins.error.message}`)
   }
   const videoId = (ins.data as { id: string }).id
-  const link = await supabase().from('exercises').update({ video_id: videoId }).eq('id', ex.id).is('video_id', null)
-  if (link.error) console.warn(`${ex.name}: vídeo criado, mas não vinculado (${link.error.message})`)
+  await linkVideo(ex, videoId)
   await logUsage('success', entry.model, entry.latency_ms, entry.cost_usd, { exercise_id: ex.id, video_id: videoId })
   return videoId
 }

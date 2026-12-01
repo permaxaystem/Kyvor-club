@@ -21,6 +21,14 @@ describe('gerador de vídeos de exercício', () => {
     expect(p).toContain('no text on screen')
   })
 
+  it('usa a descrição detalhada do movimento e o cenário próprio quando existem', () => {
+    const walk = buildPrompt(ex({ name: 'Caminhada ao ar livre', equipment: [], instructions: null }))
+    expect(walk).toContain('Exact movement:')
+    expect(walk).toContain('Not in a gym')
+    expect(walk).not.toContain('graphite walls')
+    expect(buildPrompt(ex())).toContain('Exactly ONE adult athlete')
+  })
+
   it('trata exercício sem equipamento como peso corporal', () => {
     expect(equipmentInEnglish([])).toBe('no equipment, bodyweight only')
     expect(buildPrompt(ex({ equipment: [], instructions: null }))).not.toContain('as described by the coach')
