@@ -82,3 +82,14 @@ describe('treinos', () => {
     expect(screen.getByText(/12 × 40 kg \(RPE 8\)/)).toBeInTheDocument()
   })
 })
+
+describe('vídeo demonstrativo gerado por IA', () => {
+  it('mostra o aviso "Gerado por IA" só quando o vídeo é de IA', async () => {
+    const { VideoModal } = await import('@/components/workouts/VideoModal')
+    const base = { id: 'v1', title: 'Agachamento', storage_path: 'ai/legs/x.mp4', category: 'legs' as const, equipment: [], description: null, instructions: null, difficulty: 'beginner' as const, duration_s: 8, sort_order: 0, is_active: true }
+    const { rerender } = render(<VideoModal video={{ ...base, ai_generated: true, ai_model: 'google/veo-3.1-lite-generate-001' }} onClose={() => {}} />)
+    expect(await screen.findByText('Gerado por IA')).toBeInTheDocument()
+    rerender(<VideoModal video={{ ...base, id: 'v2', storage_path: 'legs/y.mp4', ai_generated: false }} onClose={() => {}} />)
+    await waitFor(() => expect(screen.queryByText('Gerado por IA')).not.toBeInTheDocument())
+  })
+})

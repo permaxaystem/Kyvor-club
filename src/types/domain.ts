@@ -193,6 +193,9 @@ export interface ExerciseVideoRow {
   duration_s: number | null
   sort_order: number
   is_active: boolean
+  /** Vídeo gerado por IA (scripts/generate-exercise-videos.mjs); o player exibe o aviso. */
+  ai_generated?: boolean
+  ai_model?: string | null
 }
 
 export interface ExerciseRow {

@@ -8,7 +8,7 @@ import { log } from './logger.ts'
 import { loadSettings, setting } from './settings.ts'
 import { startOfDayBR, startOfMonthBR } from './dates.ts'
 
-export type AiFeature = 'assistant' | 'meal_plan' | 'meal_swap' | 'workout' | 'progress' | 'food_photo'
+export type AiFeature = 'assistant' | 'meal_plan' | 'meal_swap' | 'workout' | 'progress' | 'food_photo' | 'exercise_video'
 
 export const DEFAULT_MODEL = 'claude-opus-5-5'
 /** Preços oficiais por milhão de tokens (USD), usados se a tabela do painel não existir. */

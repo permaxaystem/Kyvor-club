@@ -14,7 +14,8 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "check": "npm run typecheck && npm run lint && npm run test && npm run build",
-    "foods:import": "node scripts/import-foods.mjs"
+    "foods:import": "node scripts/import-foods.mjs",
+    "videos:generate": "node scripts/generate-exercise-videos.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.10",
@@ -42,6 +43,7 @@
     "@types/react-dom": "^19.3.0",
     "@types/web-push": "^3.6.4",
     "@vitejs/plugin-react": "^6.3.0",
+    "ai": "^7.0.186",
     "jsdom": "^31.0.1",
     "oxlint": "^1.94.0",
     "tailwindcss": "^4.3.5",
