@@ -400,7 +400,8 @@ export interface SubscriptionRow {
   plan_id: string
   coupon_id: string | null
   status: 'pending' | 'trialing' | 'active' | 'past_due' | 'grace_period' | 'canceled' | 'expired'
-  provider?: 'mercado_pago' | 'kiwify'
+  /** 'courtesy' = acesso liberado pelo admin, sem cobrança. */
+  provider?: 'mercado_pago' | 'kiwify' | 'courtesy'
   provider_subscription_id: string | null
   price_cents: number
   current_period_start: string | null

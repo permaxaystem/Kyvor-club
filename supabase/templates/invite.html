@@ -1,0 +1,12 @@
+<!-- Modelo "Invite user" do Supabase Auth (Dashboard > Authentication > Emails > Invite user).
+     O link usa token_hash e a rota /auth/confirm do app, compatível com o fluxo PKCE do cliente. -->
+<h2>Você foi convidado para o KYVOR CLUB</h2>
+<p>Seu acesso ao KYVOR CLUB · Performance Intelligence já está liberado.</p>
+<p>Clique no botão abaixo para criar sua senha e começar:</p>
+<p>
+  <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=invite"
+     style="display:inline-block;padding:12px 20px;border-radius:12px;background:#B4E66A;color:#101312;font-weight:700;text-decoration:none">
+    Aceitar convite
+  </a>
+</p>
+<p style="color:#858D88;font-size:13px">Se você não esperava este convite, ignore este e-mail.</p>

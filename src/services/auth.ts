@@ -55,3 +55,25 @@ export async function updatePassword(password: string) {
   // Encerra as outras sessões após trocar a senha.
   await requireSupabase().auth.signOut({ scope: 'others' })
 }
+
+/** Tipos de link de e-mail aceitos em /auth/confirm (token_hash do Supabase Auth). */
+export type EmailLinkType = 'invite' | 'recovery'
+export const isEmailLinkType = (v: string | null): v is EmailLinkType => v === 'invite' || v === 'recovery'
+
+/**
+ * Valida o link recebido por e-mail (convite ou recuperação) e abre a sessão.
+ * Funciona com o fluxo PKCE: o link traz token_hash em vez de tokens no fragmento da URL.
+ */
+export async function verifyEmailLink(tokenHash: string, type: EmailLinkType) {
+  const { error } = await requireSupabase().auth.verifyOtp({ token_hash: tokenHash, type })
+  if (error) throw error
+}
+
+/** Registra o aceite dos termos para quem entrou por convite (não passou pelo cadastro). */
+export async function acceptTerms(userId: string) {
+  const { error } = await requireSupabase()
+    .from('profiles')
+    .update({ terms_accepted_at: new Date().toISOString(), terms_version: TERMS_VERSION })
+    .eq('id', userId)
+  if (error) throw error
+}

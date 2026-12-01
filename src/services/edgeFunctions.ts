@@ -9,6 +9,7 @@ export type EdgeFunctionName =
   | 'manage-subscription'
   | 'send-notification'
   | 'manage-account'
+  | 'admin-invite-user'
 
 export class EdgeFunctionError extends Error {
   readonly status: number

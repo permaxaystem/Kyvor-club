@@ -53,6 +53,14 @@ describe('assinatura', () => {
     vi.unstubAllGlobals()
   })
 
+  it('cortesia: mostra acesso sem cobrança e não oferece cancelar', async () => {
+    svc.getMySubscriptions.mockResolvedValue([{ ...activeSub, provider: 'courtesy', price_cents: 0, provider_subscription_id: null, current_period_end: null }])
+    renderAt()
+    expect(await screen.findByText('Acesso cortesia · sem cobrança')).toBeInTheDocument()
+    expect(screen.getByText(/sem data de término\. Nenhum valor será cobrado/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Cancelar assinatura' })).not.toBeInTheDocument()
+  })
+
   it('não redireciona para domínio que não seja do Mercado Pago', () => {
     expect(isMercadoPagoUrl('https://www.mercadopago.com.br/x')).toBe(true)
     expect(isMercadoPagoUrl('https://mercadopago.com/x')).toBe(true)

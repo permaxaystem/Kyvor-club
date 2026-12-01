@@ -9,6 +9,7 @@ Todas as integrações são reais e já estão implementadas. Nenhuma chave foi 
 | Mercado Pago (assinaturas recorrentes) | `manage-subscription`, `payment-webhook` | `MERCADO_PAGO_ACCESS_TOKEN`, `MERCADO_PAGO_WEBHOOK_SECRET`, `VITE_MERCADO_PAGO_PUBLIC_KEY` | Checkout indisponível; nada é liberado sem confirmação do provedor |
 | Kiwify (assinaturas, por plano) | `manage-subscription`, `kiwify-webhook` | `KIWIFY_WEBHOOK_TOKEN`, `KIWIFY_CLIENT_ID`, `KIWIFY_CLIENT_SECRET`, `KIWIFY_ACCOUNT_ID` | Webhook responde 503 e a Kiwify reenvia; nada é liberado sem a venda confirmada na API |
 | Web Push | `send-notification`, `src/sw/sw.ts` | `VAPID_PUBLIC_KEY`, `VITE_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Lembretes continuam no app (in-app) |
+| Convite com acesso cortesia | `admin-invite-user`, `supabase/templates/invite.html` | `SUPABASE_SERVICE_ROLE_KEY` (já usado) + modelo *Invite user* no Dashboard | Botão responde com erro claro; nada é liberado sem a função |
 | Agendador de lembretes | `supabase/cron.sql` | `CRON_SECRET` (+ Vault) | Lembretes não disparam sozinhos |
 | Vídeos demonstrativos por IA (Vercel AI Gateway, Veo 3.1) | `scripts/generate-exercise-videos.ts` (roda fora do app, por um administrador) | `AI_GATEWAY_API_KEY`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (só no ambiente de quem roda o script) | Nada é gerado; vídeos continuam podendo ser enviados manualmente em *Admin > Vídeos* |
 | CORS / retorno do checkout | `_shared/http.ts` | `ALLOWED_ORIGINS`, `APP_URL` | Chamadas de outras origens são recusadas |

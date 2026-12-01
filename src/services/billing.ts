@@ -59,6 +59,9 @@ export const isCheckoutUrl = (url: string) => isMercadoPagoUrl(url) || isKiwifyU
 export const providerName = (p: { provider?: string | null } | null | undefined) => (p?.provider === 'kiwify' ? 'Kiwify' : 'Mercado Pago')
 export const planProviderName = (p: { kiwify_checkout_url?: string | null } | null | undefined) => (p?.kiwify_checkout_url ? 'Kiwify' : 'Mercado Pago')
 
+/** Acesso liberado pelo administrador, sem cobrança. */
+export const isCourtesy = (s: { provider?: string | null } | null | undefined) => s?.provider === 'courtesy'
+
 export const SUBSCRIPTION_STATUS_LABEL: Record<SubscriptionRow['status'], string> = {
   pending: 'Aguardando pagamento',
   trialing: 'Período de teste',
