@@ -41,7 +41,7 @@ export default function PricingPage() {
           </div>
         )}
       </div>
-      <p className="mt-6 text-center text-xs text-ash">Pagamento processado com segurança pelo Mercado Pago. O KYVOR CLUB não armazena dados do seu cartão.</p>
+      <p className="mt-6 text-center text-xs text-ash">Pagamento processado com segurança pelo nosso parceiro de pagamentos (Mercado Pago ou Kiwify). O KYVOR CLUB não armazena dados do seu cartão.</p>
       <FaqSection />
     </div>
   )

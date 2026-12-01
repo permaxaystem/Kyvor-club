@@ -64,6 +64,10 @@ deno_version = 2
 [functions.payment-webhook]
 verify_jwt = false
 
+# Webhook da Kiwify também não envia JWT: valida ?signature= (HMAC-SHA1 com KIWIFY_WEBHOOK_TOKEN).
+[functions.kiwify-webhook]
+verify_jwt = false
+
 # Chamado pelo agendador (pg_cron) com x-cron-secret; a ação "test" valida o JWT do usuário no código.
 [functions.send-notification]
 verify_jwt = false

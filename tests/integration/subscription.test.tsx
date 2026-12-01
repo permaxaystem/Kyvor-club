@@ -25,7 +25,7 @@ vi.mock('@/services/billing', async (orig) => ({ ...(await orig<typeof import('@
 
 const { ToastProvider } = await import('@/contexts/ToastContext')
 const { default: SubscriptionPage } = await import('@/pages/subscription/SubscriptionPage')
-const { isMercadoPagoUrl } = await import('@/services/billing')
+const { isCheckoutUrl, isMercadoPagoUrl } = await import('@/services/billing')
 const renderAt = (path = '/subscription') => render(<ToastProvider><MemoryRouter initialEntries={[path]}><SubscriptionPage /></MemoryRouter></ToastProvider>)
 
 beforeEach(() => {
@@ -87,4 +87,34 @@ describe('assinatura', () => {
     expect(await screen.findByText('Pagamento em processamento')).toBeInTheDocument()
     expect(refreshProfile).toHaveBeenCalled()
   })
+
+  it('plano da Kiwify: sem campo de cupom, vai ao checkout da Kiwify', async () => {
+    svc.listActivePlans.mockResolvedValue([plan({ kiwify_checkout_url: 'https://pay.kiwify.com.br/AbC123' })])
+    svc.startCheckout.mockResolvedValue({ init_point: 'https://pay.kiwify.com.br/AbC123?sck=s', subscription_id: 's' })
+    const assign = vi.fn()
+    vi.stubGlobal('location', { ...window.location, assign })
+    renderAt('/subscription?plan=p1')
+    expect(await screen.findByText(/aplique direto no checkout da Kiwify/i)).toBeInTheDocument()
+    expect(screen.queryByLabelText(/cupom de desconto/i)).not.toBeInTheDocument()
+    expect(screen.getByText(/direcionado à Kiwify/i)).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: /continuar para o pagamento/i }))
+    await waitFor(() => expect(svc.startCheckout).toHaveBeenCalledWith('p1', undefined))
+    expect(assign).toHaveBeenCalledWith('https://pay.kiwify.com.br/AbC123?sck=s')
+    vi.unstubAllGlobals()
+  })
+
+  it('assinatura da Kiwify: cancelamento é orientado para a Kiwify (sem botão que não cancela)', async () => {
+    svc.getMySubscriptions.mockResolvedValue([{ ...activeSub, provider: 'kiwify' }])
+    renderAt()
+    expect(await screen.findByText(/Gerenciar assinatura/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /cancelar assinatura/i })).not.toBeInTheDocument()
+  })
+
+  it('aceita checkout só do Mercado Pago ou da Kiwify', () => {
+    expect(isCheckoutUrl('https://pay.kiwify.com.br/AbC123?sck=1')).toBe(true)
+    expect(isCheckoutUrl('https://www.mercadopago.com.br/x')).toBe(true)
+    expect(isCheckoutUrl('https://pay.kiwify.com.br.evil.com/x')).toBe(false)
+    expect(isCheckoutUrl('http://pay.kiwify.com.br/x')).toBe(false)
+  })
 })
+

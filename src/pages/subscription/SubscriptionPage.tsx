@@ -7,15 +7,18 @@ import { errorMessage } from '@/components/nutrition/totals'
 import { useAuth } from '@/contexts/AuthContext'
 import { useToast } from '@/contexts/ToastContext'
 import { useAsync } from '@/hooks/useAsync'
-import { cancelSubscription, getMySubscriptions, isCourtesy, isMercadoPagoUrl, listActivePlans, listMyPayments, PAYMENT_STATUS_LABEL, quotePlan, reactivateSubscription, startCheckout, SUBSCRIPTION_STATUS_LABEL, syncSubscription, type Quote } from '@/services/billing'
+import { cancelSubscription, getMySubscriptions, isCheckoutUrl, isCourtesy, listActivePlans, listMyPayments, PAYMENT_STATUS_LABEL, planProviderName, providerName, quotePlan, reactivateSubscription, startCheckout, SUBSCRIPTION_STATUS_LABEL, syncSubscription, type Quote } from '@/services/billing'
 import type { SubscriptionRow } from '@/types/domain'
 import { formatCurrencyBRL, formatDate } from '@/utils/format'
 
 const hasAccess = (s: SubscriptionRow) =>
   ['active', 'trialing'].includes(s.status) ? !s.current_period_end || new Date(s.current_period_end) > new Date(Date.now() - 86_400_000) : ['past_due', 'grace_period'].includes(s.status) ? !!s.grace_until && new Date(s.grace_until) > new Date() : s.status === 'canceled' && !!s.current_period_end && new Date(s.current_period_end) > new Date()
 
+/** Preposição + nome do provedor ("no Mercado Pago", "na Kiwify"). */
+const prep = (name: string, m: string, f: string) => `${name === 'Kiwify' ? f : m} ${name}`
+
 function redirectTo(url: string) {
-  if (!isMercadoPagoUrl(url)) throw new Error('Link de pagamento inválido.')
+  if (!isCheckoutUrl(url)) throw new Error('Link de pagamento inválido.')
   window.location.assign(url)
 }
 
@@ -36,7 +39,7 @@ export default function SubscriptionPage() {
     return { subs, plans, payments }
   }, [userId])
 
-  // Retorno do checkout: confirma o status direto no Mercado Pago (via servidor).
+  // Retorno do checkout: confirma o status no provedor (via servidor).
   useEffect(() => {
     if (params.get('checkout') !== 'return' || synced.current) return
     synced.current = true
@@ -46,7 +49,7 @@ export default function SubscriptionPage() {
         await refreshProfile()
         await data.reload()
         if (r.status === 'active' || r.status === 'trialing') toast.success('Assinatura ativa!', 'Bem-vindo ao KYVOR CLUB.')
-        else toast.success('Pagamento em processamento', 'Assim que o Mercado Pago confirmar, seu acesso é liberado automaticamente.')
+        else toast.success('Pagamento em processamento', 'Assim que o pagamento for confirmado, seu acesso é liberado automaticamente.')
       } catch (err) {
         toast.error('Não foi possível confirmar agora', errorMessage(err))
       } finally {
@@ -62,6 +65,8 @@ export default function SubscriptionPage() {
   const current = subs.find(hasAccess) ?? null
   const pending = subs.find((s) => s.status === 'pending' && s.id !== current?.id)
   const last = subs[0]
+  const selected = plans.find((p) => p.id === selectedPlan) ?? null
+  const selectedIsKiwify = !!selected?.kiwify_checkout_url
 
   const run = async (key: string, fn: () => Promise<void>) => {
     setBusy(key)
@@ -98,7 +103,7 @@ export default function SubscriptionPage() {
             {!isCourtesy(current) && current.current_period_end && <p>{current.cancel_at_period_end || current.status === 'canceled' ? 'Acesso até' : current.status === 'trialing' ? 'Teste grátis até' : 'Próxima renovação'}: <span className="text-white">{formatDate(current.current_period_end, { dateStyle: 'long' })}</span></p>}
             {current.grace_until && ['past_due', 'grace_period'].includes(current.status) && (
               <p className="flex items-center gap-2 text-warning">
-                <AlertTriangle size={14} /> Pagamento não confirmado. Regularize no Mercado Pago até {formatDate(current.grace_until, { dateStyle: 'long' })} para não perder o acesso.
+                <AlertTriangle size={14} /> Pagamento não confirmado. Regularize {prep(providerName(current), 'no', 'na')} até {formatDate(current.grace_until, { dateStyle: 'long' })} para não perder o acesso.
               </p>
             )}
           </div>
@@ -107,6 +112,8 @@ export default function SubscriptionPage() {
               <Button loading={busy === 'reactivate'} onClick={() => run('reactivate', async () => redirectTo((await reactivateSubscription()).init_point))}>
                 Reativar assinatura
               </Button>
+            ) : current.provider === 'kiwify' ? (
+              <p className="text-sm text-ash">Para cancelar, use o link “Gerenciar assinatura” no e-mail da compra ou a sua área de cliente na Kiwify. Seu acesso continua até o fim do período pago.</p>
             ) : (
               <Button variant="ghost" onClick={() => setCancelOpen(true)}>
                 Cancelar assinatura
@@ -124,18 +131,22 @@ export default function SubscriptionPage() {
           )}
           {pending && (
             <Card className="p-4 text-sm text-ash">
-              Existe um pagamento aguardando confirmação do Mercado Pago.{' '}
+              Existe um pagamento aguardando confirmação {prep(providerName(pending), 'do', 'da')}.{' '}
               <button type="button" className="text-lime underline" onClick={() => run('sync', async () => (await syncSubscription(), await refreshProfile(), await data.reload()))}>
                 Verificar agora
               </button>
             </Card>
           )}
+          {selectedIsKiwify ? (
+            <p className="text-sm text-ash">Tem cupom? Aplique direto no checkout da Kiwify.</p>
+          ) : (
           <div className="flex max-w-md items-end gap-2">
             <Input id="coupon" label="Cupom de desconto" value={coupon} onChange={(e) => setCoupon(e.target.value.toUpperCase())} maxLength={30} placeholder="Opcional" />
             <Button variant="outline" disabled={!selectedPlan || !coupon.trim()} loading={!!selectedPlan && busy === `quote-${selectedPlan}`} onClick={() => selectedPlan && applyCoupon(selectedPlan)}>
               Aplicar
             </Button>
           </div>
+          )}
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {plans.map((p) => {
               const q = quote?.plan === p.id ? quote.data : null
@@ -163,14 +174,14 @@ export default function SubscriptionPage() {
             loading={busy === 'checkout'}
             onClick={() =>
               run('checkout', async () => {
-                const code = quote?.plan === selectedPlan && quote.coupon ? quote.coupon : coupon.trim() || undefined
+                const code = selectedIsKiwify ? undefined : quote?.plan === selectedPlan && quote.coupon ? quote.coupon : coupon.trim() || undefined
                 redirectTo((await startCheckout(selectedPlan!, code)).init_point)
               })
             }
           >
             Continuar para o pagamento
           </Button>
-          <p className="text-xs text-ash">Você será direcionado ao Mercado Pago. O KYVOR CLUB não recebe nem armazena dados do seu cartão.</p>
+          <p className="text-xs text-ash">Você será direcionado {prep(planProviderName(selected), 'ao', 'à')}. O KYVOR CLUB não recebe nem armazena dados do seu cartão.</p>
         </>
       )}
 

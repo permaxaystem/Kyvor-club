@@ -15,7 +15,7 @@ export default function AdminPaymentsPage() {
   const events = useAsync(listWebhookEvents, [])
   return (
     <div className="space-y-4">
-      <PageHeader title="Pagamentos" description="Transações confirmadas diretamente no Mercado Pago e eventos de webhook recebidos." />
+      <PageHeader title="Pagamentos" description="Transações confirmadas diretamente no provedor (Mercado Pago ou Kiwify) e eventos de webhook recebidos." />
       <Tabs label="Seções" value={tab} onChange={setTab} tabs={[{ value: 'payments', label: 'Pagamentos' }, { value: 'webhooks', label: 'Webhooks' }]} />
       {tab === 'payments' ? (
         <>
@@ -30,7 +30,7 @@ export default function AdminPaymentsPage() {
               empty={<p className="text-sm text-ash">Nenhum pagamento.</p>}
               columns={[
                 { key: 'date', header: 'Data', cell: (p) => dt(p.paid_at ?? p.created_at) },
-                { key: 'id', header: 'ID Mercado Pago', cell: (p) => <span className="font-mono text-xs">{p.provider_payment_id}</span> },
+                { key: 'id', header: 'ID no provedor', cell: (p) => <span className="font-mono text-xs">{p.provider_payment_id}</span> },
                 { key: 'amount', header: 'Valor', cell: (p) => formatCurrencyBRL(p.amount_cents) },
                 { key: 'status', header: 'Status', cell: (p) => <Badge tone={['approved', 'authorized'].includes(p.status) ? 'lime' : ['rejected', 'charged_back'].includes(p.status) ? 'danger' : 'neutral'}>{PAYMENT_STATUS_LABEL[p.status]}</Badge> },
                 { key: 'detail', header: 'Detalhe', cell: (p) => <span className="text-xs text-ash">{p.status_detail ?? '—'}</span> },

@@ -64,3 +64,22 @@ describe('assinaturas e acesso', () => {
     await expect(db.query(`insert into public.webhook_events (provider, event_key) values ('mercado_pago', 'notification:1')`)).rejects.toThrow()
   })
 })
+
+describe('Kiwify', () => {
+  it('link do checkout aceita só pay.kiwify.com.br', async () => {
+    await db.query(`update public.subscription_plans set kiwify_checkout_url = 'https://pay.kiwify.com.br/AbC123' where id = $1`, [planId])
+    await expect(db.query(`update public.subscription_plans set kiwify_checkout_url = 'https://evil.com/x' where id = $1`, [planId])).rejects.toThrow()
+    await db.query(`update public.subscription_plans set kiwify_checkout_url = null where id = $1`, [planId])
+  })
+  it('provedor só pode ser mercado_pago ou kiwify', async () => {
+    await expect(db.query(`insert into public.subscriptions (user_id, plan_id, status, price_cents, provider) values ($1, $2, 'pending', 4990, 'outro')`, [bia, planId])).rejects.toThrow()
+    const r = await db.query<{ id: string }>(`insert into public.subscriptions (user_id, plan_id, status, price_cents, provider) values ($1, $2, 'pending', 4990, 'kiwify') returning id`, [bia, planId])
+    await db.query(`delete from public.subscriptions where id = $1`, [r.rows[0]!.id])
+  })
+  it('busca de usuário por e-mail é exclusiva do servidor', async () => {
+    expect(await attempt(db, ana, `select public.user_id_by_email('bia@teste.com')`)).not.toBeNull()
+    expect(await attempt(db, null, `select public.user_id_by_email('bia@teste.com')`, [], 'anon')).not.toBeNull()
+    const r = await as(db, null, (tx) => tx.query<{ id: string | null }>(`select public.user_id_by_email(' BIA@teste.com ') id`), 'service_role')
+    expect(r.rows[0]!.id).toBe(bia)
+  })
+})
