@@ -47,6 +47,7 @@ export default function AdminAIPage() {
       const entries: [string, unknown][] = [
         ['ai.enabled', Boolean(v['ai.enabled'])],
         ['ai.model_default', v['ai.model_default']],
+        ['ai.model_assistant', v['ai.model_assistant']],
         ['ai.model_vision', v['ai.model_vision']],
         ['ai.global_daily_budget_usd', budget],
         ['ai.max_message_chars', maxChars],
@@ -73,7 +74,8 @@ export default function AdminAIPage() {
           <div className="sm:col-span-2">
             <Checkbox id="ai-enabled" label="Recursos de IA ligados (desligar bloqueia todas as chamadas imediatamente)" checked={Boolean(v['ai.enabled'])} onChange={(e) => set('ai.enabled', e.target.checked)} />
           </div>
-          <Select id="ai-model" label="Modelo padrão (cardápios, treinos, assistente, relatórios)" value={String(v['ai.model_default'] ?? '')} onChange={(e) => set('ai.model_default', e.target.value)} options={MODELS} />
+          <Select id="ai-model" label="Modelo para cardápios, treinos e relatórios" value={String(v['ai.model_default'] ?? '')} onChange={(e) => set('ai.model_default', e.target.value)} options={MODELS} />
+          <Select id="ai-assistant" label="Modelo do assistente (chat)" value={String(v['ai.model_assistant'] ?? '')} onChange={(e) => set('ai.model_assistant', e.target.value)} options={MODELS} />
           <Select id="ai-vision" label="Modelo para fotos de refeição" value={String(v['ai.model_vision'] ?? '')} onChange={(e) => set('ai.model_vision', e.target.value)} options={MODELS} />
           <Input id="ai-budget" label="Teto diário de custo (US$)" inputMode="decimal" value={String(v['ai.global_daily_budget_usd'] ?? '')} onChange={(e) => set('ai.global_daily_budget_usd', e.target.value)} />
           <Input id="ai-chars" label="Tamanho máximo da mensagem (caracteres)" inputMode="numeric" value={String(v['ai.max_message_chars'] ?? '')} onChange={(e) => set('ai.max_message_chars', e.target.value)} />

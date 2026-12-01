@@ -14,7 +14,8 @@ Todas as integrações são reais e já estão implementadas. Nenhuma chave foi 
 | CORS / retorno do checkout | `_shared/http.ts` | `ALLOWED_ORIGINS`, `APP_URL` | Chamadas de outras origens são recusadas |
 
 ## Claude API
-- Modelos configuráveis em *Admin > Inteligência artificial* (padrão `claude-opus-5-5`, com alternativas mais baratas), orçamento diário global, preços por milhão de tokens e limites por plano.
+- Modelos configuráveis em *Admin > Inteligência artificial*, por recurso: cardápios, treinos e relatórios usam `claude-opus-5-5`; assistente (`ai.model_assistant`) e foto de refeição (`ai.model_vision`) usam `claude-haiku-5-5`, bem mais barato. Também ficam lá o orçamento diário global, os preços por milhão de tokens e os limites por plano.
+- O fallback de modelo no servidor (`fallbacks`) só é enviado para Opus/Sonnet; o Haiku não o suporta.
 - Saída estruturada validada com Zod; uso, custo e falhas registrados em `ai_usage`.
 - Regras de segurança no prompt e no código: sem diagnóstico, prescrição, substâncias ou dietas extremas; alergias e restrições sempre respeitadas; estimativa por foto sempre editável e sem percentual de gordura.
 

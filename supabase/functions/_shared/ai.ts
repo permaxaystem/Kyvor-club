@@ -11,6 +11,8 @@ import { startOfDayBR, startOfMonthBR } from './dates.ts'
 export type AiFeature = 'assistant' | 'meal_plan' | 'meal_swap' | 'workout' | 'progress' | 'food_photo' | 'exercise_video'
 
 export const DEFAULT_MODEL = 'claude-opus-5-5'
+/** Modelo econômico: assistente e foto de refeição (alto volume, respostas curtas). */
+export const ECONOMY_MODEL = 'claude-haiku-5-5'
 /** Preços oficiais por milhão de tokens (USD), usados se a tabela do painel não existir. */
 const DEFAULT_PRICING: Record<string, { input: number; output: number }> = {
   'claude-opus-5-5': { input: 4, output: 20 },
@@ -114,8 +116,23 @@ export async function guardAi(admin: SupabaseClient, userId: string, feature: Ai
     if (feature === 'meal_swap') await check(['meal_swap'], startOfDayBR(), 30, 'trocas de refeição hoje')
   }
 
-  const model = String(setting(settings, feature === 'food_photo' ? 'ai.model_vision' : 'ai.model_default', DEFAULT_MODEL))
+  const model = modelFor(settings, feature)
   return { admin, userId, settings, model, isAdmin: Boolean(isAdmin) }
+}
+
+/**
+ * Modelo por recurso: cardápio, treino, troca e relatório usam `ai.model_default` (mais capaz);
+ * assistente usa `ai.model_assistant` e foto de refeição `ai.model_vision` (econômico por padrão).
+ */
+export function modelFor(settings: Map<string, unknown>, feature: AiFeature): string {
+  if (feature === 'assistant') return String(setting(settings, 'ai.model_assistant', ECONOMY_MODEL))
+  if (feature === 'food_photo') return String(setting(settings, 'ai.model_vision', ECONOMY_MODEL))
+  return String(setting(settings, 'ai.model_default', DEFAULT_MODEL))
+}
+
+/** O Haiku não tem fallback de modelo no servidor (o parâmetro `fallbacks` não se aplica a ele). */
+export function supportsServerFallback(model: string): boolean {
+  return !model.startsWith('claude-haiku')
 }
 
 export function costUsd(settings: Map<string, unknown>, model: string, input: number, output: number): number {
@@ -162,7 +179,7 @@ export interface StructuredCall<S extends z.ZodType> {
 /**
  * Chamada estruturada à Claude API: saída validada por schema (Zod), registro de
  * tokens/custo/latência, tratamento de recusa e de falhas. Usa fallback de modelo
- * no servidor em caso de recusa por classificador.
+ * no servidor em caso de recusa por classificador (exceto no Haiku, que não o suporta).
  */
 export async function callStructured<S extends z.ZodType>(call: StructuredCall<S>): Promise<{ data: z.infer<S>; inputTokens: number; outputTokens: number; cost: number }> {
   const { ctx, feature } = call
@@ -171,8 +188,7 @@ export async function callStructured<S extends z.ZodType>(call: StructuredCall<S
     const res = await anthropic().beta.messages.parse({
       model: ctx.model,
       max_tokens: call.maxTokens ?? 8000,
-      betas: ['server-side-fallback-2026-07-01'],
-      fallbacks: 'default',
+      ...(supportsServerFallback(ctx.model) ? { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' as const } : {}),
       system: [{ type: 'text', text: `${SAFETY_RULES}\n\n${call.system}`, cache_control: { type: 'ephemeral' } }],
       messages: call.messages,
       output_config: { effort: call.effort ?? 'low', format: betaZodOutputFormat(call.schema) },
