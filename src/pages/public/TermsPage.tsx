@@ -18,7 +18,7 @@ export default function TermsPage() {
       </ul>
       <h2>4. Assinaturas e pagamentos</h2>
       <ul>
-        <li>O acesso às funcionalidades é liberado por assinatura mensal ou anual, processada pelo Mercado Pago. Não armazenamos dados de cartão.</li>
+        <li>O acesso às funcionalidades é liberado por assinatura mensal ou anual, processada pelo Mercado Pago ou pela Kiwify. Não armazenamos dados de cartão.</li>
         <li>A renovação é automática até o cancelamento, que pode ser feito a qualquer momento na área "Assinatura"; o acesso permanece até o fim do período pago.</li>
         <li>Em caso de falha de pagamento, há um período de carência informado no plano; após esse prazo o acesso é suspenso até a regularização.</li>
         <li>O direito de arrependimento de 7 dias (art. 49 do CDC) é garantido para a primeira contratação.</li>
