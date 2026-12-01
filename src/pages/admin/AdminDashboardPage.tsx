@@ -8,7 +8,7 @@ import { shortDate } from '@/utils/dates'
 import { formatCurrencyBRL, formatNumber } from '@/utils/format'
 
 const usd = (v: number) => `US$ ${Number(v).toFixed(2)}`
-const FEATURE_LABEL: Record<string, string> = { assistant: 'Assistente', meal_plan: 'Cardápio', meal_swap: 'Troca de refeição', workout: 'Treino', progress: 'Progresso', food_photo: 'Foto de refeição' }
+const FEATURE_LABEL: Record<string, string> = { assistant: 'Assistente', meal_plan: 'Cardápio', meal_swap: 'Troca de refeição', workout: 'Treino', progress: 'Progresso', food_photo: 'Foto de refeição', exercise_video: 'Vídeo de exercício' }
 
 export default function AdminDashboardPage() {
   const m = useAsync(getAdminMetrics, [])

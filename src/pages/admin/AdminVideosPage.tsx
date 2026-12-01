@@ -106,7 +106,7 @@ export default function AdminVideosPage() {
                   <li key={v.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
                     <div>
                       <p className="font-medium">{v.title}</p>
-                      <p className="text-xs text-ash">{experienceLabels[v.difficulty]}{v.duration_s ? ` · ${v.duration_s}s` : ''} {!v.is_active && <Badge>Oculto</Badge>}</p>
+                      <p className="text-xs text-ash">{experienceLabels[v.difficulty]}{v.duration_s ? ` · ${v.duration_s}s` : ''} {!v.is_active && <Badge>Oculto</Badge>} {v.ai_generated && <Badge tone="lime">IA</Badge>}</p>
                     </div>
                     <div className="flex flex-wrap gap-1">
                       <Button size="icon" variant="ghost" aria-label={`Assistir ${v.title}`} onClick={() => setPreview(v)}><PlayCircle size={16} /></Button>

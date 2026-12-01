@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Modal, Spinner } from '@/components/ui'
+import { Sparkles } from 'lucide-react'
+import { Badge, Modal, Spinner } from '@/components/ui'
 import { getVideoUrl } from '@/services/workouts'
 import type { ExerciseVideoRow } from '@/types/domain'
 
@@ -31,6 +32,14 @@ export function VideoModal({ video, onClose }: { video: ExerciseVideoRow | null;
         <video src={current.url} controls playsInline preload="metadata" className="aspect-video w-full rounded-xl bg-black" controlsList="nodownload">
           <track kind="captions" />
         </video>
+      )}
+      {video?.ai_generated && (
+        <p className="mt-3 flex flex-wrap items-center gap-2 text-xs text-ash">
+          <Badge tone="lime">
+            <Sparkles size={12} /> Gerado por IA
+          </Badge>
+          Demonstração ilustrativa. Siga as instruções e, em caso de dúvida, consulte um profissional de educação física.
+        </p>
       )}
       {video?.instructions && <p className="mt-3 whitespace-pre-line text-sm text-ash">{video.instructions}</p>}
     </Modal>
