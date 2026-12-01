@@ -45,6 +45,27 @@
 
 @layer base {
   html { -webkit-tap-highlight-color: transparent; }
+  /*
+   * O app é escuro: os controles nativos do navegador (ícones de calendário e
+   * relógio, listas de <select>, seletores de data/hora, barras de rolagem e
+   * checkboxes) precisam seguir o tema escuro mesmo quando o sistema do
+   * usuário está no modo claro. Sem isso, aparecem ícones e textos pretos
+   * sobre o fundo grafite.
+   */
+  html.dark { color-scheme: dark; }
+  option, optgroup { background-color: var(--color-surface-2); color: #fff; }
+  ::-webkit-calendar-picker-indicator { cursor: pointer; opacity: 0.8; }
+  /* Preenchimento automático do Chrome/Safari: mantém texto claro no fundo escuro. */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  textarea:-webkit-autofill,
+  select:-webkit-autofill {
+    -webkit-text-fill-color: #fff;
+    caret-color: #fff;
+    -webkit-box-shadow: 0 0 0 1000px var(--color-surface-2) inset;
+    transition: background-color 9999s ease-out 0s;
+  }
   body { font-family: var(--font-sans); min-height: 100dvh; }
   :focus-visible { outline: 2px solid var(--color-lime); outline-offset: 2px; }
   ::selection { background: var(--color-lime); color: var(--color-graphite); }
