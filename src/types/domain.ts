@@ -387,6 +387,8 @@ export interface PlanRow {
   grace_days: number
   is_active: boolean
   sort_order: number
+  /** Link do checkout na Kiwify. Preenchido = plano vendido pela Kiwify; vazio = Mercado Pago. */
+  kiwify_checkout_url?: string | null
 }
 
 export interface SubscriptionRow {
@@ -395,6 +397,7 @@ export interface SubscriptionRow {
   plan_id: string
   coupon_id: string | null
   status: 'pending' | 'trialing' | 'active' | 'past_due' | 'grace_period' | 'canceled' | 'expired'
+  provider?: 'mercado_pago' | 'kiwify'
   provider_subscription_id: string | null
   price_cents: number
   current_period_start: string | null

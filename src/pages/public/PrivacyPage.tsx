@@ -11,7 +11,7 @@ export default function PrivacyPage() {
         <li><strong>Cadastro:</strong> nome, e-mail e senha (armazenada com hash pelo provedor de autenticação).</li>
         <li><strong>Dados de saúde (sensíveis):</strong> idade, sexo, peso, altura, medidas, condições de saúde, medicamentos (opcional), gestação/amamentação, restrições alimentares, fotos de progresso e de refeições.</li>
         <li><strong>Uso do app:</strong> registros de alimentação, treino, hidratação, rotina e conversas com o assistente.</li>
-        <li><strong>Pagamentos:</strong> status e valores das transações. Dados de cartão ficam exclusivamente com o Mercado Pago.</li>
+        <li><strong>Pagamentos:</strong> status e valores das transações. Dados de cartão ficam exclusivamente com o processador do pagamento (Mercado Pago ou Kiwify).</li>
       </ul>
       <h2>2. Finalidades e bases legais</h2>
       <ul>
@@ -24,7 +24,7 @@ export default function PrivacyPage() {
       <ul>
         <li><strong>Supabase</strong> (infraestrutura de banco de dados, autenticação e armazenamento).</li>
         <li><strong>Anthropic</strong> (processamento por IA dos dados estritamente necessários para gerar respostas; não utilizados para treinar modelos, conforme os termos comerciais da API).</li>
-        <li><strong>Mercado Pago</strong> (pagamentos) e <strong>Vercel</strong> (hospedagem).</li>
+        <li><strong>Mercado Pago</strong> e <strong>Kiwify</strong> (pagamentos) e <strong>Vercel</strong> (hospedagem).</li>
       </ul>
       <p>Não vendemos dados pessoais. Pode haver transferência internacional para esses operadores, com as salvaguardas previstas na LGPD.</p>
       <h2>4. Segurança</h2>

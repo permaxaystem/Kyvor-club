@@ -48,6 +48,10 @@ Em *Admin > Assinaturas > Planos*, crie os planos (valor em reais, intervalo, di
 2. *Webhooks*: URL `https://<PROJECT_REF>.supabase.co/functions/v1/payment-webhook`, eventos **Planos e assinaturas** e **Pagamentos**. Copie a **assinatura secreta** para `MERCADO_PAGO_WEBHOOK_SECRET`.
 3. Teste em sandbox com usuários de teste antes de trocar para as credenciais de produção.
 
+### 5.1 Kiwify (opcional, por plano)
+
+Para vender um plano pela Kiwify, siga [kiwify.md](kiwify.md): produto de assinatura, webhook `kiwify-webhook`, chave de API e os segredos `KIWIFY_*` no Supabase. Depois cole o link do checkout no plano em *Admin > Assinaturas > Planos*.
+
 ## 6. Lembretes (Web Push + agendador)
 
 1. `npx web-push generate-vapid-keys` → `VAPID_PUBLIC_KEY`/`VITE_VAPID_PUBLIC_KEY` (mesma chave pública) e `VAPID_PRIVATE_KEY`; defina `VAPID_SUBJECT=mailto:...`.

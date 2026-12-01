@@ -3,8 +3,11 @@
  * Ações (usuário autenticado):
  *  - quote:      calcula o preço final (promoção + cupom) validado no servidor.
  *  - checkout:   cria a assinatura recorrente (preapproval) no Mercado Pago e retorna o link de pagamento.
+ *                Planos com `kiwify_checkout_url` são vendidos pela Kiwify: cria a assinatura pendente e
+ *                devolve o link do checkout com `sck` = id dela (o webhook kiwify-webhook libera o acesso).
  *  - sync:       consulta o Mercado Pago e atualiza o status local (retorno do checkout).
  *  - cancel:     cancela a recorrência no Mercado Pago; o acesso segue até o fim do período pago.
+ *                Na Kiwify o cancelamento é feito pelo assinante na própria Kiwify (a API pública não cancela).
  *  - reactivate: cria nova recorrência começando no fim do período atual (sem cobrança em dobro).
  * O acesso nunca é liberado por informação do navegador: somente pelo status confirmado no provedor.
  * Nenhum dado de cartão passa pelo KYVOR: o pagamento acontece no ambiente do Mercado Pago.
@@ -16,6 +19,7 @@ import { HttpError, ok, readJson } from '../_shared/http.ts'
 import { adminClient, requireUser } from '../_shared/supabase.ts'
 import { requireSecret } from '../_shared/env.ts'
 import { createPreapproval, getPreapproval, updatePreapprovalStatus } from '../_shared/mercadopago.ts'
+import { buildKiwifyCheckoutUrl, isKiwifyCheckoutUrl } from '../_shared/engine/kiwify.ts'
 import { checkoutPrice, couponError, preapprovalTransition, type CouponRule, type PlanPricing, type SubState } from '../_shared/engine/billing.ts'
 
 const Body = z.discriminatedUnion('action', [
@@ -26,8 +30,8 @@ const Body = z.discriminatedUnion('action', [
   z.object({ action: z.literal('reactivate') }),
 ])
 
-type Plan = PlanPricing & { name: string; is_active: boolean }
-type Sub = SubState & { id: string; plan_id: string; provider_subscription_id: string | null; coupon_id: string | null; created_at: string }
+type Plan = PlanPricing & { name: string; is_active: boolean; kiwify_checkout_url: string | null }
+type Sub = SubState & { id: string; plan_id: string; provider: string; provider_subscription_id: string | null; coupon_id: string | null; created_at: string }
 
 async function loadPlan(admin: SupabaseClient, planId: string): Promise<Plan> {
   const { data } = await admin.from('subscription_plans').select('*').eq('id', planId).maybeSingle()
@@ -58,18 +62,45 @@ async function currentSub(admin: SupabaseClient, userId: string): Promise<Sub | 
 const hasAccess = (s: Sub | null) =>
   !!s && (['active', 'trialing'].includes(s.status) || (['past_due', 'grace_period'].includes(s.status) && !!s.grace_until && new Date(s.grace_until) > new Date()))
 
+const isKiwifyPlan = (plan: Plan) => !!plan.kiwify_checkout_url && isKiwifyCheckoutUrl(plan.kiwify_checkout_url)
+
+/**
+ * Checkout pela Kiwify: o preço e os cupons são os do produto na Kiwify. A assinatura fica pendente
+ * até o webhook confirmar a venda na API da Kiwify. `keepPeriodEnd` preserva o período já pago (reativação).
+ */
+async function kiwifyCheckout(admin: SupabaseClient, user: User, plan: Plan, keepPeriodEnd?: string | null) {
+  const price = checkoutPrice(plan, null)
+  const { data: sub, error } = await admin
+    .from('subscriptions')
+    .insert({ user_id: user.id, plan_id: plan.id, provider: 'kiwify', status: 'pending', price_cents: price.finalCents, current_period_end: keepPeriodEnd ?? null })
+    .select('id')
+    .single()
+  if (error) throw error
+  const subId = (sub as { id: string }).id
+  return { init_point: buildKiwifyCheckoutUrl(plan.kiwify_checkout_url!, subId), subscription_id: subId, price }
+}
+
+async function discardPendings(admin: SupabaseClient, userId: string) {
+  // Descarta tentativas pendentes anteriores (o usuário pode trocar de plano antes de pagar).
+  const { data: pendings } = await admin.from('subscriptions').select('id, provider, provider_subscription_id').eq('user_id', userId).eq('status', 'pending')
+  for (const p of (pendings ?? []) as { id: string; provider: string; provider_subscription_id: string | null }[]) {
+    if (p.provider === 'mercado_pago' && p.provider_subscription_id) await updatePreapprovalStatus(p.provider_subscription_id, 'cancelled').catch(() => undefined)
+    await admin.from('subscriptions').update({ status: 'canceled', canceled_at: new Date().toISOString() }).eq('id', p.id)
+  }
+}
+
 async function checkout(admin: SupabaseClient, user: User, planId: string, code?: string, startDate?: string) {
   if (!user.email) throw new HttpError(422, 'email_required', 'Sua conta precisa de um e-mail confirmado para assinar.')
   const plan = await loadPlan(admin, planId)
+  if (isKiwifyPlan(plan)) {
+    if (code) throw new HttpError(422, 'coupon_on_provider', 'Neste plano, o cupom é aplicado direto no checkout da Kiwify.')
+    await discardPendings(admin, user.id)
+    return kiwifyCheckout(admin, user, plan)
+  }
   const coupon = await resolveCoupon(admin, code, planId)
   const price = checkoutPrice(plan, coupon)
 
-  // Descarta tentativas pendentes anteriores (o usuário pode trocar de plano antes de pagar).
-  const { data: pendings } = await admin.from('subscriptions').select('id, provider_subscription_id').eq('user_id', user.id).eq('status', 'pending')
-  for (const p of (pendings ?? []) as { id: string; provider_subscription_id: string | null }[]) {
-    if (p.provider_subscription_id) await updatePreapprovalStatus(p.provider_subscription_id, 'cancelled').catch(() => undefined)
-    await admin.from('subscriptions').update({ status: 'canceled', canceled_at: new Date().toISOString() }).eq('id', p.id)
-  }
+  await discardPendings(admin, user.id)
 
   const { data: sub, error } = await admin
     .from('subscriptions')
@@ -97,6 +128,8 @@ async function checkout(admin: SupabaseClient, user: User, planId: string, code?
 
 async function sync(admin: SupabaseClient, userId: string) {
   const sub = await currentSub(admin, userId)
+  // Kiwify: o status só muda pelo webhook (com a venda confirmada na API); aqui apenas lê o local.
+  if (sub?.provider === 'kiwify') return { status: sub.status, provider: 'kiwify' }
   if (!sub?.provider_subscription_id) return { status: sub?.status ?? null }
   const pre = await getPreapproval(sub.provider_subscription_id)
   if (pre.external_reference && pre.external_reference !== sub.id) throw new HttpError(409, 'mismatch', 'Assinatura não confere com o provedor.')
@@ -109,6 +142,10 @@ async function sync(admin: SupabaseClient, userId: string) {
 async function cancel(admin: SupabaseClient, userId: string) {
   const sub = await currentSub(admin, userId)
   if (!sub || !hasAccess(sub) || sub.cancel_at_period_end) throw new HttpError(409, 'nothing_to_cancel', 'Não há assinatura ativa para cancelar.')
+  if (sub.provider === 'kiwify') {
+    // Cancelar só no banco não interromperia as cobranças: o assinante cancela na Kiwify e o webhook atualiza aqui.
+    throw new HttpError(409, 'cancel_on_provider', 'Esta assinatura foi feita pela Kiwify. Cancele pelo link "Gerenciar assinatura" no e-mail da compra ou na sua área de cliente Kiwify.')
+  }
   if (sub.provider_subscription_id) await updatePreapprovalStatus(sub.provider_subscription_id, 'cancelled')
   const { error } = await admin.from('subscriptions').update({ cancel_at_period_end: true, canceled_at: new Date().toISOString() }).eq('id', sub.id)
   if (error) throw error
@@ -128,6 +165,7 @@ async function reactivate(admin: SupabaseClient, user: User) {
 async function checkoutKeepingCurrent(admin: SupabaseClient, user: User, current: Sub, startDate?: string) {
   if (!user.email) throw new HttpError(422, 'email_required', 'Sua conta precisa de um e-mail confirmado para assinar.')
   const plan = await loadPlan(admin, current.plan_id)
+  if (isKiwifyPlan(plan)) return kiwifyCheckout(admin, user, plan, current.current_period_end)
   const price = checkoutPrice(plan, null)
   const { data: sub, error } = await admin
     .from('subscriptions')

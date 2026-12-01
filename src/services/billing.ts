@@ -43,6 +43,22 @@ export function isMercadoPagoUrl(url: string): boolean {
   }
 }
 
+/** Checkout da Kiwify: somente https://pay.kiwify.com.br/<código>. */
+export function isKiwifyUrl(url: string): boolean {
+  try {
+    const u = new URL(url)
+    return u.protocol === 'https:' && u.hostname === 'pay.kiwify.com.br' && !u.port && !u.username && !u.password
+  } catch {
+    return false
+  }
+}
+
+/** Destinos de checkout aceitos (anti open redirect): Mercado Pago ou Kiwify. */
+export const isCheckoutUrl = (url: string) => isMercadoPagoUrl(url) || isKiwifyUrl(url)
+
+export const providerName = (p: { provider?: string | null } | null | undefined) => (p?.provider === 'kiwify' ? 'Kiwify' : 'Mercado Pago')
+export const planProviderName = (p: { kiwify_checkout_url?: string | null } | null | undefined) => (p?.kiwify_checkout_url ? 'Kiwify' : 'Mercado Pago')
+
 export const SUBSCRIPTION_STATUS_LABEL: Record<SubscriptionRow['status'], string> = {
   pending: 'Aguardando pagamento',
   trialing: 'Período de teste',

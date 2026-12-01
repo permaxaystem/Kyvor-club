@@ -1,9 +1,9 @@
 const FAQ = [
   { q: 'O KYVOR substitui nutricionista, médico ou educador físico?', a: 'Não. O KYVOR organiza sua rotina com recomendações automatizadas e seguras, mas não faz diagnóstico nem prescrição. Em caso de condição de saúde, gestação, amamentação ou uso de medicamentos, procure acompanhamento profissional.' },
   { q: 'Como as calorias e os macros são calculados?', a: 'Por um motor determinístico (equação de Mifflin-St Jeor e fator de atividade), com limites mínimos de segurança. Os valores dos alimentos vêm de tabelas oficiais de composição (TACO/TBCA). A IA monta as refeições, mas não define os números.' },
-  { q: 'Posso cancelar quando quiser?', a: 'Sim. O cancelamento é feito na tela Assinatura e interrompe as próximas cobranças. Você mantém o acesso até o fim do período já pago.' },
+  { q: 'Posso cancelar quando quiser?', a: 'Sim. O cancelamento interrompe as próximas cobranças e você mantém o acesso até o fim do período já pago. Assinaturas pelo Mercado Pago são canceladas na tela Assinatura; pela Kiwify, no link “Gerenciar assinatura” do e-mail da compra.' },
   { q: 'Meus dados de saúde estão seguros?', a: 'Seus dados ficam em banco com controle de acesso por usuário, fotos em área privada e nada de saúde é armazenado em cache. Você pode exportar ou excluir sua conta a qualquer momento, conforme a LGPD.' },
-  { q: 'Quais formas de pagamento são aceitas?', a: 'As oferecidas pelo Mercado Pago para assinaturas recorrentes (cartão de crédito). O pagamento acontece no ambiente do Mercado Pago e o KYVOR não recebe dados do cartão.' },
+  { q: 'Quais formas de pagamento são aceitas?', a: 'As oferecidas no checkout seguro do nosso parceiro de pagamentos (Mercado Pago ou Kiwify) para assinaturas recorrentes. O pagamento acontece no ambiente do parceiro e o KYVOR não recebe dados do cartão.' },
   { q: 'O que acontece se um pagamento falhar?', a: 'Você entra em um período de carência e é avisado para atualizar o pagamento. Se a cobrança não for regularizada até o fim da carência, o acesso é suspenso até a renovação.' },
 ]
 

@@ -23,6 +23,7 @@ const planFields: FieldDef[] = [
   { name: 'promo_ends_at', label: 'Promoção válida até', type: 'datetime' },
   { name: 'trial_days', label: 'Dias de teste grátis', type: 'number', min: 0, max: 60 },
   { name: 'grace_days', label: 'Dias de carência', type: 'number', min: 0, max: 30 },
+  { name: 'kiwify_checkout_url', label: 'Link do checkout Kiwify (opcional)', type: 'text', hint: 'Ex.: https://pay.kiwify.com.br/AbC123. Preenchido, o plano é vendido pela Kiwify; vazio, pelo Mercado Pago. O preço deve ser o mesmo do produto na Kiwify.' },
   { name: 'benefits', label: 'Benefícios', type: 'tags' },
   { name: 'assistant_messages_per_day', label: 'Limite: mensagens ao assistente/dia', type: 'number', min: 0, max: 1000 },
   { name: 'food_photos_per_month', label: 'Limite: análises de foto/mês', type: 'number', min: 0, max: 1000 },
